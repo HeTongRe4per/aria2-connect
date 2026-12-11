@@ -5,7 +5,6 @@ import { NButton, NIcon } from 'naive-ui';
 import {
   AlertCircleOutline,
   CloudDownloadOutline,
-  FolderOpenOutline,
   PauseOutline,
   PlayOutline,
 } from '@vicons/ionicons5';
@@ -13,14 +12,14 @@ import type { DesktopTask } from '@/lib/api';
 import { formatBytes, formatSpeed } from '@/lib/format';
 import { useI18n } from '@/shared/i18n/engine';
 
-type TaskEvent = 'pause' | 'resume' | 'reveal';
+type TaskEvent = 'pause' | 'resume';
 
 const props = defineProps<{
   tasks: DesktopTask[];
   /** Rayburst runs on another machine, whose folders cannot be shown here. */
   remote?: boolean;
 }>();
-const emit = defineEmits<{ pause: [gid: string]; resume: [gid: string]; reveal: [gid: string] }>();
+const emit = defineEmits<{ pause: [gid: string]; resume: [gid: string] }>();
 const { t: i18n } = useI18n();
 
 const rows = computed(() =>
@@ -39,13 +38,6 @@ function action(task: DesktopTask): { event: TaskEvent; icon: Component; label: 
       return { event: 'pause', icon: PauseOutline, label: i18n('popup_task_pause', 'Pause') };
     case 'paused':
       return { event: 'resume', icon: PlayOutline, label: i18n('popup_task_resume', 'Resume') };
-    case 'complete':
-      if (props.remote) return null;
-      return {
-        event: 'reveal',
-        icon: FolderOpenOutline,
-        label: i18n('popup_task_reveal', 'Show in folder'),
-      };
     default:
       return null;
   }
@@ -53,8 +45,7 @@ function action(task: DesktopTask): { event: TaskEvent; icon: Component; label: 
 
 function run(event: TaskEvent, gid: string): void {
   if (event === 'pause') emit('pause', gid);
-  else if (event === 'resume') emit('resume', gid);
-  else emit('reveal', gid);
+  else emit('resume', gid);
 }
 
 function percent(task: DesktopTask): number {

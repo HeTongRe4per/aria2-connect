@@ -35,7 +35,11 @@ export function downloadDeps(overrides: Partial<OrchestratorDeps> = {}): Orchest
     diagnosticLog: { append: vi.fn() },
     cookies: { getAll: vi.fn().mockResolvedValue([]) },
     onDuplicateBlocked: vi.fn(),
-    getSettings: () => snapshot.settings,
+    getSettings: () => ({
+      ...snapshot.settings,
+      forwardCookies: true,
+      desktopUnavailable: { ...snapshot.settings.desktopUnavailable, action: 'launch' },
+    }),
     getSiteRules: () => snapshot.siteRules,
     duplicateGuard: new DuplicateDownloadGuard(),
     desktopClient,

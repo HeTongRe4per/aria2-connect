@@ -7,13 +7,20 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { NIcon } from 'naive-ui';
 import { ArrowUpOutline } from '@vicons/ionicons5';
+import type { DownloadTaskGroup } from '../task-groups';
 import type { StatResponse } from '@/lib/api';
 import { formatSpeed } from '@/lib/format';
 import { useI18n } from '@/shared/i18n/engine';
 
 const { t: i18n } = useI18n();
 
-const props = defineProps<{ stat: StatResponse; disabled: boolean }>();
+const props = defineProps<{
+  stat: StatResponse;
+  disabled: boolean;
+  selectedGroup: DownloadTaskGroup | null;
+  completedCount: number;
+}>();
+const emit = defineEmits<{ selectGroup: [group: DownloadTaskGroup] }>();
 
 /** Twenty seconds of traffic span the band. */
 const SPAN = 20_000;
@@ -126,7 +133,7 @@ const speed = computed(() => {
   return { figure, unit };
 });
 const live = computed(() => count(props.stat.downloadSpeed) > 0);
-const counts = computed(() => [
+const counts = computed<{ key: DownloadTaskGroup; label: string; value: number }[]>(() => [
   { key: 'active', label: i18n('popup_stat_active', 'Active'), value: count(props.stat.numActive) },
   {
     key: 'waiting',
@@ -134,9 +141,9 @@ const counts = computed(() => [
     value: count(props.stat.numWaiting),
   },
   {
-    key: 'stopped',
+    key: 'complete',
     label: i18n('popup_stat_stopped', 'Done'),
-    value: count(props.stat.numStopped),
+    value: props.completedCount,
   },
 ]);
 </script>
@@ -153,16 +160,19 @@ const counts = computed(() => [
         {{ formatSpeed(stat.uploadSpeed) }}
       </p>
     </div>
-    <dl class="band__counts">
-      <div
+    <div class="band__counts">
+      <button
         v-for="item in counts"
         :key="item.key"
         :class="['band__count', `band__count--${item.key}`, { 'band__count--some': item.value }]"
+        type="button"
+        :aria-pressed="selectedGroup === item.key"
+        @click="emit('selectGroup', item.key)"
       >
-        <dt>{{ item.label }}</dt>
-        <dd>{{ item.value }}</dd>
-      </div>
-    </dl>
+        <span>{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </button>
+    </div>
     <!-- Behind the figures: live traffic, easing into a slow swell while nothing moves. -->
     <svg
       class="band__scene"
@@ -255,24 +265,40 @@ const counts = computed(() => [
 /* Counts read as a quiet legend: label above, figure below, right-aligned. */
 .band__counts {
   display: flex;
-  gap: 18px;
+  gap: 4px;
   margin: 0;
   padding-bottom: 1px;
 }
 
 .band__count {
   display: grid;
-  justify-items: end;
+  justify-items: center;
   gap: 5px;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-.band__count dt {
+.band__count:hover,
+.band__count[aria-pressed='true'] {
+  background: var(--color-secondary-container);
+}
+
+.band__count:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.band__count span {
   color: var(--color-on-surface-variant);
   font-size: 11px;
   line-height: 1;
 }
 
-.band__count dd {
+.band__count strong {
   margin: 0;
   color: color-mix(in srgb, var(--color-on-surface) 30%, transparent);
   font-size: 17px;
@@ -281,11 +307,11 @@ const counts = computed(() => [
   transition: color 0.3s var(--m3-ease-emphasized);
 }
 
-.band__count--some dd {
+.band__count--some strong {
   color: var(--color-on-surface);
 }
 
-.band__count--active.band__count--some dd {
+.band__count--active.band__count--some strong {
   color: var(--color-primary);
 }
 

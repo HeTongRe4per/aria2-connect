@@ -3,11 +3,11 @@
     "message": "Trang web"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "Gửi nội dung tải xuống và đa phương tiện tìm thấy tới Rayburst, với tính năng dò tìm, xem trước và ghi lại.",
+    "message": "Gửi nội dung tải xuống và đa phương tiện tìm thấy tới aria2, với tính năng dò tìm, xem trước và ghi lại.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +31,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Khởi chạy Rayburst",
+    "message": "Khởi chạy aria2",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Mở Rayburst",
+    "message": "Mở aria2",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "Không thể kết nối với Rayburst",
+    "message": "Không thể kết nối với aria2",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +87,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Tải xuống bằng Rayburst",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "Tải xuống bằng aria2",
+    "description": "Context menu item for downloading a link with aria2"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +103,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "Đã kết nối · Rayburst",
+    "message": "Đã kết nối · aria2",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +127,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "Aria2 Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -220,7 +220,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "Check that the API secret in Settings matches your Rayburst configuration.",
+    "message": "Check that the API secret in Settings matches your aria2 configuration.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -233,17 +233,17 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Make sure Rayburst is running. API port: $1",
+    "message": "Make sure aria2 is running. API port: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
@@ -260,11 +260,11 @@
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Khi Rayburst không khả dụng",
+    "message": "Khi aria2 không khả dụng",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Khởi chạy Rayburst",
+    "message": "Khởi chạy aria2",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +276,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "Khởi chạy Rayburst qua liên kết trình duyệt (cách cũ)",
+    "message": "Khởi chạy aria2 qua liên kết trình duyệt (cách cũ)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +310,7 @@
     "message": "Nhập tên máy chủ hoặc địa chỉ IP, không kèm http:// hay cổng."
   },
   "options_api_host_remote_hint": {
-    "message": "Các lượt tải được gửi tới Rayburst trên máy tính ở địa chỉ này cùng cookie và thông tin đăng nhập. Chỉ dùng trong mạng tin cậy. Trên máy tính đó, hãy cho phép truy cập từ xa trong Rayburst và đặt khóa bí mật API."
+    "message": "Các lượt tải được gửi tới aria2 trên máy tính ở địa chỉ này cùng cookie và thông tin đăng nhập. Chỉ dùng trong mạng tin cậy. Trên máy tính đó, hãy cho phép truy cập từ xa trong aria2 và đặt khóa bí mật API."
   },
   "options_api_port_label": {
     "message": "API Port",
@@ -325,7 +325,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Cannot connect to Rayburst",
+    "message": "Cannot connect to aria2",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +341,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Hiện cửa sổ bật lên sau khi gửi tới Rayburst"
+    "message": "Hiện cửa sổ bật lên sau khi gửi tới aria2"
   },
   "options_forward_request_headers_label": {
     "message": "Chuyển tiếp tiêu đề yêu cầu",
@@ -356,7 +356,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "Cấp quyền cookie và trang web để chuyển tiếp cookie tới Rayburst.",
+    "message": "Cấp quyền cookie và trang web để chuyển tiếp cookie tới aria2.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +380,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "Các tải xuống từ cửa sổ riêng tư được chuyển cho Rayburst và hiện trong danh sách tác vụ cùng lịch sử. Trình duyệt cũng phải cho phép tiện ích này trong cửa sổ riêng tư.",
+    "message": "Các tải xuống từ cửa sổ riêng tư được chuyển cho aria2 và hiện trong danh sách tác vụ cùng lịch sử. Trình duyệt cũng phải cho phép tiện ích này trong cửa sổ riêng tư.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +388,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "Ví dụ: liên kết do một tiện ích mở khóa liên kết phân giải. Rayburst chỉ tiếp nhận sau khi kiểm tra rằng nó nhận được cùng một tệp.",
+    "message": "Ví dụ: liên kết do một tiện ích mở khóa liên kết phân giải. aria2 chỉ tiếp nhận sau khi kiểm tra rằng nó nhận được cùng một tệp.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +404,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "Chuyển sang Rayburst",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "Chuyển sang aria2",
+    "description": "Option label for routing unknown-size downloads to aria2."
   },
   "options_min_size_unknown_skip": {
     "message": "Chuyển sang trình duyệt",
@@ -423,7 +423,7 @@
     "message": "Đang tải trong trình duyệt"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst không phản hồi kịp, nên trình duyệt tiếp tục tải xuống này."
+    "message": "aria2 không phản hồi kịp, nên trình duyệt tiếp tục tải xuống này."
   },
   "notification_duplicate_guard_title": {
     "message": "Đã gửi tác vụ",
@@ -434,7 +434,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "Nhấp để bật khởi chạy Rayburst qua liên kết trình duyệt.",
+    "message": "Nhấp để bật khởi chạy aria2 qua liên kết trình duyệt.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +470,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "Gửi đến Rayburst",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "Gửi đến aria2",
+    "description": "Option label for routing a matched extension to aria2."
   },
   "options_file_extension_action_skip": {
     "message": "Dùng trình duyệt",
@@ -554,7 +554,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "Đang khởi động Rayburst",
+    "message": "Đang khởi động aria2",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +562,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "Không thể khởi động Rayburst",
+    "message": "Không thể khởi động aria2",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Hãy kiểm tra Rayburst đã được cài đặt và cấu hình API chính xác.",
+    "message": "Hãy kiểm tra aria2 đã được cài đặt và cấu hình API chính xác.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "Trình duyệt có thể khởi chạy Rayburst qua liên kết thay thế.",
+    "message": "Trình duyệt có thể khởi chạy aria2 qua liên kết thay thế.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +780,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "Đã tạo lượt tải trong Rayburst.",
+    "message": "Đã tạo lượt tải trong aria2.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +800,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "Phiên bản ứng dụng máy tính này không tải được luồng. Cài đặt Rayburst mới nhất.",
+    "message": "Phiên bản ứng dụng máy tính này không tải được luồng. Cài đặt aria2 mới nhất.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +812,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Khởi động Rayburst và kiểm tra kết nối.",
+    "message": "Khởi động aria2 và kiểm tra kết nối.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +828,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "Đặt bằng không để ghi đến khi dừng trong Rayburst.",
+    "message": "Đặt bằng không để ghi đến khi dừng trong aria2.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -856,11 +856,11 @@
     "description": "Media discovery: cancelling"
   },
   "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+    "message": "aria2"
   },
   "brand_tagline": {
     "message": "Định nghĩa lại tiện ích trình duyệt đồng hành",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized Aria2 Connect brand slogan"
   },
   "resources_current": {
     "message": "Trang hiện tại"
@@ -1148,10 +1148,10 @@
     "message": "Phiên bản máy tính không được hỗ trợ"
   },
   "connection_upgrade_hint": {
-    "message": "Cài đặt Rayburst mới nhất rồi kết nối lại."
+    "message": "Cài đặt aria2 mới nhất rồi kết nối lại."
   },
   "connection_legacy_title": {
-    "message": "Cập nhật lên Rayburst mới nhất",
+    "message": "Cập nhật lên aria2 mới nhất",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1169,19 +1169,19 @@
     "description": "Accessible label of the button that closes the popup update notice"
   },
   "connection_get_rayburst": {
-    "message": "Tải Rayburst"
+    "message": "Tải aria2"
   },
   "connection_check_again": {
     "message": "Kiểm tra lại"
   },
   "error_engine_starting": {
-    "message": "Bộ máy Rayburst đang khởi động"
+    "message": "Bộ máy aria2 đang khởi động"
   },
   "error_engine_unavailable": {
-    "message": "Bộ máy Rayburst không khả dụng"
+    "message": "Bộ máy aria2 không khả dụng"
   },
   "error_engine_hint": {
-    "message": "Mở Rayburst để kiểm tra bộ máy, rồi kết nối lại."
+    "message": "Mở aria2 để kiểm tra bộ máy, rồi kết nối lại."
   },
   "popup_site_rules": {
     "message": "Trang web hiện tại"
@@ -1235,5 +1235,62 @@
   "media_track_files": {
     "message": "Tệp luồng",
     "description": "Media discovery: shows or hides the track files of a complete video"
+  },
+  "route_primary_proxy": {
+    "message": "Default server HTTP proxy"
+  },
+  "route_proxy_hint": {
+    "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
+  },
+  "route_server": {
+    "message": "Download server"
+  },
+  "route_http_proxy": {
+    "message": "HTTP proxy"
+  },
+  "route_add_server": {
+    "message": "Add server"
+  },
+  "route_remove_server": {
+    "message": "Remove server"
+  },
+  "route_configuration_invalid": {
+    "message": "Check the download server and HTTP proxy settings."
+  },
+  "route_title": {
+    "message": "Send download to aria2"
+  },
+  "route_use_proxy": {
+    "message": "Use HTTP proxy"
+  },
+  "route_proxy_unavailable": {
+    "message": "No HTTP proxy is available for this server or download type."
+  },
+  "route_browser": {
+    "message": "Use browser"
+  },
+  "route_cancel": {
+    "message": "Close"
+  },
+  "route_sending": {
+    "message": "Sending…"
+  },
+  "route_loading": {
+    "message": "Loading…"
+  },
+  "route_expired": {
+    "message": "The confirmation expired. Start the download again to send it to aria2."
+  },
+  "route_invalid": {
+    "message": "Choose an available server and proxy option."
+  },
+  "route_failed": {
+    "message": "The server did not confirm the download. Check the selected server."
+  },
+  "route_auth": {
+    "message": "The selected server rejected its RPC secret."
+  },
+  "notification_download_complete": {
+    "message": "Download complete"
   }
 }

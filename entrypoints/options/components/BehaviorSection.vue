@@ -1,13 +1,8 @@
 <script lang="ts" setup>
 /** Download behavior settings section. */
-import { computed } from 'vue';
-import { NFormItem, NInputNumber, NSelect, NSwitch } from 'naive-ui';
+import { NFormItem, NSwitch } from 'naive-ui';
 import CollapsePanel from '@/shared/components/CollapsePanel.vue';
-import type {
-  DesktopUnavailableAction,
-  DesktopUnavailableSettings,
-  InterceptionScope,
-} from '@/lib/schema';
+import type { InterceptionScope } from '@/lib/schema';
 
 defineProps<{
   enabled: boolean;
@@ -15,9 +10,7 @@ defineProps<{
   hideDownloadBar: boolean;
   canControlDownloadUi: boolean;
   showPopupAfterHandoff: boolean;
-  desktopUnavailable: DesktopUnavailableSettings;
   forwardRequestHeaders: boolean;
-  forwardCookies: boolean;
   altClickBypass: boolean;
 }>();
 
@@ -26,26 +19,13 @@ const emit = defineEmits<{
   'update:scope': [value: Partial<InterceptionScope>];
   'update:hideDownloadBar': [value: boolean];
   'update:showPopupAfterHandoff': [value: boolean];
-  'update:desktopUnavailable': [value: Partial<DesktopUnavailableSettings>];
   'update:forwardRequestHeaders': [value: boolean];
-  'update:forwardCookies': [value: boolean];
   'update:altClickBypass': [value: boolean];
 }>();
 
 import { useI18n } from '@/shared/i18n/engine';
 
 const { t: i18n } = useI18n();
-
-const unavailableActionOptions = computed(() => [
-  {
-    label: i18n('options_desktop_unavailable_launch', 'Launch Rayburst'),
-    value: 'launch',
-  },
-  {
-    label: i18n('options_desktop_unavailable_browser', 'Use Browser'),
-    value: 'browser',
-  },
-]);
 </script>
 
 <template>
@@ -86,42 +66,6 @@ const unavailableActionOptions = computed(() => [
           <NFormItem
             class="settings-row settings-row--nested"
             :show-feedback="false"
-            :label="i18n('options_scope_ed2k_label', 'ED2K Links')"
-          >
-            <NSwitch
-              :value="interceptionScope.ed2k"
-              @update:value="emit('update:scope', { ed2k: $event })"
-            />
-          </NFormItem>
-
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
-            :label="i18n('options_scope_thunder_label', 'Thunder Links')"
-          >
-            <NSwitch
-              :value="interceptionScope.thunder"
-              @update:value="emit('update:scope', { thunder: $event })"
-            />
-          </NFormItem>
-
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
-            :label="i18n('options_scope_incognito_label', 'Private Window Downloads')"
-          >
-            <NSwitch
-              :value="interceptionScope.incognito"
-              @update:value="emit('update:scope', { incognito: $event })"
-            />
-          </NFormItem>
-          <p class="settings-hint">
-            {{ i18n('options_scope_incognito_hint') }}
-          </p>
-
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
             :label="i18n('options_scope_other_extensions_label', 'Downloads From Other Extensions')"
           >
             <NSwitch
@@ -150,14 +94,6 @@ const unavailableActionOptions = computed(() => [
           :value="forwardRequestHeaders"
           @update:value="emit('update:forwardRequestHeaders', $event)"
         />
-      </NFormItem>
-
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
-        :label="i18n('options_forward_cookies_label', 'Forward Cookies')"
-      >
-        <NSwitch :value="forwardCookies" @update:value="emit('update:forwardCookies', $event)" />
       </NFormItem>
     </section>
 
@@ -193,62 +129,6 @@ const unavailableActionOptions = computed(() => [
         <NSwitch
           :value="showPopupAfterHandoff"
           @update:value="emit('update:showPopupAfterHandoff', $event)"
-        />
-      </NFormItem>
-
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
-        :label="i18n('options_desktop_unavailable_label', 'When Rayburst Is Unavailable')"
-      >
-        <NSelect
-          :value="desktopUnavailable.action"
-          :options="unavailableActionOptions"
-          style="width: 210px"
-          @update:value="
-            (value: DesktopUnavailableAction) =>
-              emit('update:desktopUnavailable', { action: value })
-          "
-        />
-      </NFormItem>
-
-      <CollapsePanel :open="desktopUnavailable.action === 'launch'">
-        <div class="settings-subpanel">
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
-            :label="i18n('options_desktop_startup_timeout_label', 'Startup Timeout')"
-          >
-            <NInputNumber
-              :value="desktopUnavailable.startupTimeoutSeconds"
-              :min="1"
-              :max="60"
-              :step="1"
-              style="width: 132px"
-              @update:value="
-                (value: number | null) =>
-                  emit('update:desktopUnavailable', { startupTimeoutSeconds: value ?? 15 })
-              "
-            >
-              <template #suffix>
-                {{ i18n('options_seconds_suffix', 's') }}
-              </template>
-            </NInputNumber>
-          </NFormItem>
-        </div>
-      </CollapsePanel>
-
-      <!-- The popup can start the desktop in either mode. -->
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
-        :label="
-          i18n('options_desktop_open_link_label', 'Start Rayburst Through a Browser Link (Legacy)')
-        "
-      >
-        <NSwitch
-          :value="desktopUnavailable.openLink"
-          @update:value="(value: boolean) => emit('update:desktopUnavailable', { openLink: value })"
         />
       </NFormItem>
     </section>

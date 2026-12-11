@@ -3,11 +3,11 @@
     "message": "官方網站"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "將下載與找到的媒體傳送至 Rayburst，支援網頁嗅探、預覽與擷取工具。",
+    "message": "將下載與找到的媒體傳送至 aria2，支援網頁嗅探、預覽與擷取工具。",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +31,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "啟動 Rayburst",
+    "message": "啟動 aria2",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "開啟 Rayburst",
+    "message": "開啟 aria2",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "無法連線至 Rayburst",
+    "message": "無法連線至 aria2",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +87,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "使用 Rayburst 下載",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "使用 aria2 下載",
+    "description": "Context menu item for downloading a link with aria2"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +103,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "已連接 · Rayburst",
+    "message": "已連接 · aria2",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +127,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "Aria2 Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -220,7 +220,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "請檢查設定中的 API 密鑰是否與 Rayburst 配置一致。",
+    "message": "請檢查設定中的 API 密鑰是否與 aria2 配置一致。",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -233,17 +233,17 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "請確保 Rayburst 正在運行。API 端口：$1",
+    "message": "請確保 aria2 正在運行。API 端口：$1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
@@ -260,11 +260,11 @@
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Rayburst 無法使用時",
+    "message": "aria2 無法使用時",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "啟動 Rayburst",
+    "message": "啟動 aria2",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +276,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "透過瀏覽器連結啟動 Rayburst（舊方式）",
+    "message": "透過瀏覽器連結啟動 aria2（舊方式）",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +310,7 @@
     "message": "請輸入主機名稱或 IP 位址，不要包含 http:// 或連接埠。"
   },
   "options_api_host_remote_hint": {
-    "message": "下載會連同 Cookie 與登入資訊一起傳送到該位址那台電腦上的 Rayburst，請只在可信任的網路中使用。需在那台電腦的 Rayburst 中開啟「允許遠端存取」並設定 API 密鑰。"
+    "message": "下載會連同 Cookie 與登入資訊一起傳送到該位址那台電腦上的 aria2，請只在可信任的網路中使用。需在那台電腦的 aria2 中開啟「允許遠端存取」並設定 API 密鑰。"
   },
   "options_api_port_label": {
     "message": "API 端口",
@@ -325,7 +325,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "無法連接到 Rayburst",
+    "message": "無法連接到 aria2",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +341,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "傳送到 Rayburst 後顯示彈出視窗"
+    "message": "傳送到 aria2 後顯示彈出視窗"
   },
   "options_forward_request_headers_label": {
     "message": "轉發請求標頭",
@@ -356,7 +356,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "請授予 Cookie 與網站權限，以將 Cookie 轉送至 Rayburst。",
+    "message": "請授予 Cookie 與網站權限，以將 Cookie 轉送至 aria2。",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +380,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "私密視窗中的下載會交給 Rayburst，並出現在其任務清單與歷史記錄中。瀏覽器也須允許此擴充功能在私密視窗中執行。",
+    "message": "私密視窗中的下載會交給 aria2，並出現在其任務清單與歷史記錄中。瀏覽器也須允許此擴充功能在私密視窗中執行。",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +388,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "例如由連結解析類擴充功能發起的下載。Rayburst 確認能取得同一檔案後才會接管。",
+    "message": "例如由連結解析類擴充功能發起的下載。aria2 確認能取得同一檔案後才會接管。",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +404,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "移交 Rayburst",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "移交 aria2",
+    "description": "Option label for routing unknown-size downloads to aria2."
   },
   "options_min_size_unknown_skip": {
     "message": "移交瀏覽器",
@@ -423,7 +423,7 @@
     "message": "已在瀏覽器中下載"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst 未及時回應，此下載已交由瀏覽器完成。"
+    "message": "aria2 未及時回應，此下載已交由瀏覽器完成。"
   },
   "notification_duplicate_guard_title": {
     "message": "任務已提交",
@@ -434,7 +434,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "點擊開啟「透過瀏覽器連結啟動 Rayburst」。",
+    "message": "點擊開啟「透過瀏覽器連結啟動 aria2」。",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +470,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "移交 Rayburst",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "移交 aria2",
+    "description": "Option label for routing a matched extension to aria2."
   },
   "options_file_extension_action_skip": {
     "message": "使用瀏覽器",
@@ -554,7 +554,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "正在啟動 Rayburst",
+    "message": "正在啟動 aria2",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +562,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "無法啟動 Rayburst",
+    "message": "無法啟動 aria2",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "請確認 Rayburst 已安裝，且 API 設定正確。",
+    "message": "請確認 aria2 已安裝，且 API 設定正確。",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "可以改由瀏覽器透過連結啟動 Rayburst。",
+    "message": "可以改由瀏覽器透過連結啟動 aria2。",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +780,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "已在 Rayburst 中建立下載。",
+    "message": "已在 aria2 中建立下載。",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +800,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "此版本的桌面端無法下載串流媒體，請安裝新版 Rayburst。",
+    "message": "此版本的桌面端無法下載串流媒體，請安裝新版 aria2。",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +812,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "請啟動 Rayburst 並檢查連線設定。",
+    "message": "請啟動 aria2 並檢查連線設定。",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +828,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "設為零會持續錄製，直到在 Rayburst 中結束錄製。",
+    "message": "設為零會持續錄製，直到在 aria2 中結束錄製。",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -856,11 +856,11 @@
     "description": "Media discovery: cancelling"
   },
   "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+    "message": "aria2"
   },
   "brand_tagline": {
     "message": "重新定義瀏覽器配套擴充功能",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized Aria2 Connect brand slogan"
   },
   "resources_current": {
     "message": "目前頁面"
@@ -1148,10 +1148,10 @@
     "message": "不支援此桌面版本"
   },
   "connection_upgrade_hint": {
-    "message": "請安裝新版 Rayburst 後重新連線。"
+    "message": "請安裝新版 aria2 後重新連線。"
   },
   "connection_legacy_title": {
-    "message": "建議更新到新版 Rayburst",
+    "message": "建議更新到新版 aria2",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1169,19 +1169,19 @@
     "description": "Accessible label of the button that closes the popup update notice"
   },
   "connection_get_rayburst": {
-    "message": "取得 Rayburst"
+    "message": "取得 aria2"
   },
   "connection_check_again": {
     "message": "重新檢查"
   },
   "error_engine_starting": {
-    "message": "Rayburst 引擎正在啟動"
+    "message": "aria2 引擎正在啟動"
   },
   "error_engine_unavailable": {
-    "message": "Rayburst 引擎無法使用"
+    "message": "aria2 引擎無法使用"
   },
   "error_engine_hint": {
-    "message": "請開啟 Rayburst 檢查引擎，然後重新連線。"
+    "message": "請開啟 aria2 檢查引擎，然後重新連線。"
   },
   "popup_site_rules": {
     "message": "目前網站"
@@ -1235,5 +1235,62 @@
   "media_track_files": {
     "message": "軌道檔案",
     "description": "Media discovery: shows or hides the track files of a complete video"
+  },
+  "route_primary_proxy": {
+    "message": "預設伺服器的 HTTP 代理"
+  },
+  "route_proxy_hint": {
+    "message": "填寫各 aria2 伺服器能存取的 HTTP 代理位址。留空時只能直連。"
+  },
+  "route_server": {
+    "message": "下載伺服器"
+  },
+  "route_http_proxy": {
+    "message": "HTTP 代理"
+  },
+  "route_add_server": {
+    "message": "新增伺服器"
+  },
+  "route_remove_server": {
+    "message": "移除伺服器"
+  },
+  "route_configuration_invalid": {
+    "message": "請檢查下載伺服器與 HTTP 代理設定。"
+  },
+  "route_title": {
+    "message": "傳送下載至 aria2"
+  },
+  "route_use_proxy": {
+    "message": "使用 HTTP 代理"
+  },
+  "route_proxy_unavailable": {
+    "message": "此伺服器或下載類型沒有可用的 HTTP 代理。"
+  },
+  "route_browser": {
+    "message": "使用瀏覽器下載"
+  },
+  "route_cancel": {
+    "message": "關閉"
+  },
+  "route_sending": {
+    "message": "正在提交…"
+  },
+  "route_loading": {
+    "message": "正在載入…"
+  },
+  "route_expired": {
+    "message": "確認已逾時。如需傳送至 aria2，請重新發起下載。"
+  },
+  "route_invalid": {
+    "message": "請選擇可用的伺服器與代理選項。"
+  },
+  "route_failed": {
+    "message": "伺服器未確認下載，請檢查所選伺服器。"
+  },
+  "route_auth": {
+    "message": "所選伺服器拒絕了 RPC 金鑰。"
+  },
+  "notification_download_complete": {
+    "message": "下載完成"
   }
 }

@@ -11,6 +11,7 @@
  * Explicit flow (context menu, protocol links):
  *   submit over HTTP → activate Rayburst → retry over HTTP.
  */
+import type { AddDownloadRequest, AddDownloadResponse } from './contracts';
 import { withDeadline } from '@/lib/deadline';
 import type { DownloadSettings, SiteRule } from '@/lib/schema';
 import type { DiagnosticInput } from '@/lib/diagnostics';
@@ -56,6 +57,10 @@ export interface OrchestratorDeps {
   duplicateGuard: DuplicateDownloadGuard;
   /** Primary submission path when the desktop app and engine are ready. */
   desktopClient: DesktopApiClient;
+  chooseAndSubmit?: (
+    request: AddDownloadRequest,
+    automatic: boolean,
+  ) => Promise<AddDownloadResponse>;
   /**
    * Activate the desktop app through Native Messaging and wait for its HTTP API.
    * Returns true when the desktop app and engine became ready within the timeout.
@@ -309,7 +314,9 @@ export class DownloadOrchestrator {
       if ('id' in item && typeof item.id === 'number') this.stages.set(item.id, next);
     };
     stage('desktop');
-    const readiness = await this.prepareDesktop(this.deps.getSettings());
+    const readiness = this.deps.chooseAndSubmit
+      ? { ok: true as const }
+      : await this.prepareDesktop(this.deps.getSettings());
     if (!readiness.ok) {
       this.deps.duplicateGuard.release(duplicate.reservation);
       this.logBrowserFallback(item, readiness.reason, 'continued', readiness.error);
@@ -534,12 +541,12 @@ export class DownloadOrchestrator {
     job: DownloadJob,
     afterActivation = false,
   ): Promise<DeliveryResult> {
-    const response = await this.deps.desktopClient.addDownload({
+    const request = {
       filenameSource: ['browser-determined', 'content-disposition'].includes(job.filenameSource)
-        ? 'browser'
-        : 'suggested',
+        ? ('browser' as const)
+        : ('suggested' as const),
       url: job.url,
-      ack: 'early',
+      ack: 'early' as const,
       finalUrl: job.finalUrl || undefined,
       referer: job.referer || undefined,
       cookie: job.cookie.value || undefined,
@@ -555,7 +562,10 @@ export class DownloadOrchestrator {
             ...(job.verify.size > 0 ? { size: job.verify.size } : {}),
           }
         : {}),
-    });
+    };
+    const response = this.deps.chooseAndSubmit
+      ? await this.deps.chooseAndSubmit(request, Boolean(job.verify))
+      : await this.deps.desktopClient.addDownload(request);
     if (response.action === 'fallback')
       return { ok: false, reason: 'desktop-fallback', error: response.reason };
 

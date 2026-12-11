@@ -3,11 +3,11 @@
     "message": "Weboldal"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "Küldje a letöltéseket és a felismert médiát a Rayburstbe. Médiafelderítés, előnézet és rögzítési eszközök.",
+    "message": "Küldje a letöltéseket és a felismert médiát a aria2be. Médiafelderítés, előnézet és rögzítési eszközök.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +31,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Rayburst indítása",
+    "message": "aria2 indítása",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Rayburst megnyitása",
+    "message": "aria2 megnyitása",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "Nem lehet csatlakozni a Rayburst-hez",
+    "message": "Nem lehet csatlakozni a aria2-hez",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +87,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Letöltés Rayburst-tel",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "Letöltés aria2-tel",
+    "description": "Context menu item for downloading a link with aria2"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +103,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "Csatlakozva · Rayburst",
+    "message": "Csatlakozva · aria2",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +127,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "Aria2 Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -220,7 +220,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "Check that the API secret in Settings matches your Rayburst configuration.",
+    "message": "Check that the API secret in Settings matches your aria2 configuration.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -233,17 +233,17 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Make sure Rayburst is running. API port: $1",
+    "message": "Make sure aria2 is running. API port: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
@@ -260,11 +260,11 @@
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Ha a Rayburst nem érhető el",
+    "message": "Ha a aria2 nem érhető el",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Rayburst indítása",
+    "message": "aria2 indítása",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +276,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "Rayburst indítása böngészőhivatkozással (régi módszer)",
+    "message": "aria2 indítása böngészőhivatkozással (régi módszer)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +310,7 @@
     "message": "Adjon meg gazdagépnevet vagy IP-címet http:// és port nélkül."
   },
   "options_api_host_remote_hint": {
-    "message": "A letöltések a sütikkel és bejelentkezési adatokkal együtt az ezen a címen elérhető számítógép Rayburstjéhez kerülnek. Csak megbízható hálózaton használja. Azon a gépen engedélyezze a távoli hozzáférést a Rayburstben, és állítson be API-titkot."
+    "message": "A letöltések a sütikkel és bejelentkezési adatokkal együtt az ezen a címen elérhető számítógép aria2jéhez kerülnek. Csak megbízható hálózaton használja. Azon a gépen engedélyezze a távoli hozzáférést a aria2ben, és állítson be API-titkot."
   },
   "options_api_port_label": {
     "message": "API Port",
@@ -325,7 +325,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Cannot connect to Rayburst",
+    "message": "Cannot connect to aria2",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +341,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Felugró ablak megjelenítése a Rayburstnek küldés után"
+    "message": "Felugró ablak megjelenítése a aria2nek küldés után"
   },
   "options_forward_request_headers_label": {
     "message": "Kérésfejlécek továbbítása",
@@ -356,7 +356,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "Add meg a cookie- és webhelyengedélyeket a cookie-k Rayburst felé továbbításához.",
+    "message": "Add meg a cookie- és webhelyengedélyeket a cookie-k aria2 felé továbbításához.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +380,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "A privát ablakok letöltései a Rayburstbe kerülnek, és megjelennek a feladatlistájában és az előzményekben. A böngészőnek is engedélyeznie kell ezt a bővítményt privát ablakokban.",
+    "message": "A privát ablakok letöltései a aria2be kerülnek, és megjelennek a feladatlistájában és az előzményekben. A böngészőnek is engedélyeznie kell ezt a bővítményt privát ablakokban.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +388,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "Például egy linkfeloldó bővítmény által feloldott linkek. A Rayburst csak akkor veszi át, ha ellenőrizte, hogy ugyanazt a fájlt kapja.",
+    "message": "Például egy linkfeloldó bővítmény által feloldott linkek. A aria2 csak akkor veszi át, ha ellenőrizte, hogy ugyanazt a fájlt kapja.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +404,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "Átadás a Rayburstnek",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "Átadás a aria2nek",
+    "description": "Option label for routing unknown-size downloads to aria2."
   },
   "options_min_size_unknown_skip": {
     "message": "Átadás a böngészőnek",
@@ -423,7 +423,7 @@
     "message": "Letöltés a böngészőben"
   },
   "notification_desktop_unreachable_body": {
-    "message": "A Rayburst nem válaszolt időben, ezért a böngésző folytatja a letöltést."
+    "message": "A aria2 nem válaszolt időben, ezért a böngésző folytatja a letöltést."
   },
   "notification_duplicate_guard_title": {
     "message": "Feladat elküldve",
@@ -434,7 +434,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "Kattints a Rayburst böngészőhivatkozással való indításának bekapcsolásához.",
+    "message": "Kattints a aria2 böngészőhivatkozással való indításának bekapcsolásához.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +470,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "Küldés a Rayburstnek",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "Küldés a aria2nek",
+    "description": "Option label for routing a matched extension to aria2."
   },
   "options_file_extension_action_skip": {
     "message": "Böngésző használata",
@@ -554,7 +554,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "A Rayburst indítása",
+    "message": "A aria2 indítása",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +562,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "A Rayburst nem indítható el",
+    "message": "A aria2 nem indítható el",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Ellenőrizze, hogy a Rayburst telepítve van, és az API-beállításai helyesek.",
+    "message": "Ellenőrizze, hogy a aria2 telepítve van, és az API-beállításai helyesek.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "A böngésző helyette hivatkozással is elindíthatja a Rayburstöt.",
+    "message": "A böngésző helyette hivatkozással is elindíthatja a aria2öt.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +780,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "A letöltés létrejött a Rayburstben.",
+    "message": "A letöltés létrejött a aria2ben.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +800,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "Ez az asztali verzió nem tud streameket letölteni. Telepítsd a legújabb Rayburst verziót.",
+    "message": "Ez az asztali verzió nem tud streameket letölteni. Telepítsd a legújabb aria2 verziót.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +812,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Indítsa el a Rayburstet és ellenőrizze a kapcsolatot.",
+    "message": "Indítsa el a aria2et és ellenőrizze a kapcsolatot.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +828,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "Nulla esetén a felvétel a Rayburstben történő leállításig tart.",
+    "message": "Nulla esetén a felvétel a aria2ben történő leállításig tart.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -856,11 +856,11 @@
     "description": "Media discovery: cancelling"
   },
   "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+    "message": "aria2"
   },
   "brand_tagline": {
     "message": "Újradefiniáljuk a kiegészítő böngészőbővítményt",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized Aria2 Connect brand slogan"
   },
   "resources_current": {
     "message": "Jelenlegi oldal"
@@ -1148,10 +1148,10 @@
     "message": "Nem támogatott asztali verzió"
   },
   "connection_upgrade_hint": {
-    "message": "Telepítsd a legújabb Rayburst verziót, majd kapcsolódj újra."
+    "message": "Telepítsd a legújabb aria2 verziót, majd kapcsolódj újra."
   },
   "connection_legacy_title": {
-    "message": "Frissíts a legújabb Rayburst verzióra",
+    "message": "Frissíts a legújabb aria2 verzióra",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1169,19 +1169,19 @@
     "description": "Accessible label of the button that closes the popup update notice"
   },
   "connection_get_rayburst": {
-    "message": "Rayburst letöltése"
+    "message": "aria2 letöltése"
   },
   "connection_check_again": {
     "message": "Újraellenőrzés"
   },
   "error_engine_starting": {
-    "message": "A Rayburst motorja indul"
+    "message": "A aria2 motorja indul"
   },
   "error_engine_unavailable": {
-    "message": "A Rayburst motorja nem érhető el"
+    "message": "A aria2 motorja nem érhető el"
   },
   "error_engine_hint": {
-    "message": "Nyissa meg a Rayburst alkalmazást, ellenőrizze a motort, majd csatlakozzon újra."
+    "message": "Nyissa meg a aria2 alkalmazást, ellenőrizze a motort, majd csatlakozzon újra."
   },
   "popup_site_rules": {
     "message": "Jelenlegi webhely"
@@ -1235,5 +1235,62 @@
   "media_track_files": {
     "message": "Sávfájlok",
     "description": "Media discovery: shows or hides the track files of a complete video"
+  },
+  "route_primary_proxy": {
+    "message": "Default server HTTP proxy"
+  },
+  "route_proxy_hint": {
+    "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
+  },
+  "route_server": {
+    "message": "Download server"
+  },
+  "route_http_proxy": {
+    "message": "HTTP proxy"
+  },
+  "route_add_server": {
+    "message": "Add server"
+  },
+  "route_remove_server": {
+    "message": "Remove server"
+  },
+  "route_configuration_invalid": {
+    "message": "Check the download server and HTTP proxy settings."
+  },
+  "route_title": {
+    "message": "Send download to aria2"
+  },
+  "route_use_proxy": {
+    "message": "Use HTTP proxy"
+  },
+  "route_proxy_unavailable": {
+    "message": "No HTTP proxy is available for this server or download type."
+  },
+  "route_browser": {
+    "message": "Use browser"
+  },
+  "route_cancel": {
+    "message": "Close"
+  },
+  "route_sending": {
+    "message": "Sending…"
+  },
+  "route_loading": {
+    "message": "Loading…"
+  },
+  "route_expired": {
+    "message": "The confirmation expired. Start the download again to send it to aria2."
+  },
+  "route_invalid": {
+    "message": "Choose an available server and proxy option."
+  },
+  "route_failed": {
+    "message": "The server did not confirm the download. Check the selected server."
+  },
+  "route_auth": {
+    "message": "The selected server rejected its RPC secret."
+  },
+  "notification_download_complete": {
+    "message": "Download complete"
   }
 }

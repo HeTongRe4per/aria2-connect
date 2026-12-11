@@ -13,8 +13,6 @@ const REQUIRED_PERMISSIONS = [
   'webRequest',
   'webNavigation',
   'alarms',
-  'cookies',
-  'nativeMessaging',
   'scripting',
   'declarativeNetRequest',
   'tabs',
@@ -27,13 +25,13 @@ const FIREFOX_REQUIRED_PERMISSIONS = [
 const LOOPBACK_HOST_PERMISSIONS = ['http://127.0.0.1/*', 'http://localhost/*'] as const;
 const BROAD_DOWNLOAD_ORIGINS = ['https://*/*', 'http://*/*'] as const;
 
-export function buildExtensionManifest(browser: string, mode = 'production') {
+export function buildExtensionManifest(browser: string, _mode = 'production') {
   const optionalPermissions: UserManifest['optional_permissions'] =
     browser === 'firefox' ? [] : ['downloads.ui'];
   const permissions =
     browser === 'firefox'
       ? [...FIREFOX_REQUIRED_PERMISSIONS]
-      : [...REQUIRED_PERMISSIONS, 'sidePanel'];
+      : [...REQUIRED_PERMISSIONS, 'sidePanel', 'offscreen'];
 
   const manifest = {
     ...(browser !== 'firefox' ? { minimum_chrome_version: '132' } : {}),
@@ -42,7 +40,11 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
     name: '__MSG_ext_name__',
     description: '__MSG_ext_description__',
     default_locale: 'en',
-    ...(browser !== 'firefox' && mode !== 'store' ? { key: CHROMIUM_EXTENSION_PUBLIC_KEY } : {}),
+    action: {
+      default_title: '__MSG_ext_name__',
+      default_icon:
+        browser === 'firefox' ? 'icon/icon.svg' : { 16: 'icons/16.png', 32: 'icons/32.png' },
+    },
     permissions,
     optional_permissions: optionalPermissions,
     host_permissions: [...LOOPBACK_HOST_PERMISSIONS, ...BROAD_DOWNLOAD_ORIGINS],
@@ -54,7 +56,7 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
           // replacing the sidebar the user had open. It opens on request only (#120).
           sidebar_action: {
             default_panel: 'media.html',
-            default_title: 'Rayburst',
+            default_title: 'Aria2 Connect',
             open_at_install: false,
           },
         }
@@ -63,10 +65,10 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
       ? {
           browser_specific_settings: {
             gecko: {
-              id: identity.firefoxId,
+              id: 'aria2-connect@local.invalid',
               strict_min_version: '140.0',
               data_collection_permissions: {
-                required: ['browsingActivity', 'websiteContent', 'authenticationInfo'],
+                required: ['browsingActivity', 'websiteContent'],
               },
             },
           },

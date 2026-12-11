@@ -1,5 +1,5 @@
 import '@wxt-dev/auto-icons';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
 import Components from 'unplugin-vue-components/vite';
@@ -30,6 +30,12 @@ export default defineConfig({
   },
   zip: {
     artifactTemplate: '{{name}}-{{version}}-{{browser}}-mv3.zip',
+  },
+  hooks: {
+    'build:done': (wxt, output) => {
+      copyFileSync(resolve(wxt.config.root, 'LICENSE'), resolve(wxt.config.outDir, 'LICENSE'));
+      output.publicAssets.push({ type: 'asset', fileName: 'LICENSE' });
+    },
   },
   manifest: ({ browser, mode }) => buildExtensionManifest(browser, mode),
   vite: () => ({

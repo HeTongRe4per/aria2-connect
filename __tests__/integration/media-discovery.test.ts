@@ -102,7 +102,10 @@ beforeEach(async () => {
     requestHeaders: new RequestHeaderContextStore(),
   });
   // Flush startup cleanup before feeding native event fixtures.
-  await vi.waitFor(async () => expect(browser.action.setBadgeText).toHaveBeenCalled());
+  await vi.waitFor(async () => {
+    const stored = await browser.storage.session.get(MEDIA_SESSION_KEY);
+    expect(stored[MEDIA_SESSION_KEY]).toBeDefined();
+  });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -274,24 +277,24 @@ describe('browser discovery integration', () => {
     await vi.waitFor(async () => expect((await snapshot()).candidates).toHaveLength(1));
     expect((await snapshot()).candidates[0]?.url).toContain('current.m3u8');
   });
-  it('hides TS entries while retaining origin headers for native playlist downloads', async () => {
+  it('hides TS entries while retaining non-authentication origin headers', async () => {
     const details = resource('https://segments.example.com/part-1.ts', {
       responseHeaders: [{ name: 'Content-Type', value: 'video/mp2t' }],
     });
-    request({ ...details, requestHeaders: [{ name: 'Cookie', value: 'segment-session=private' }] });
+    request({ ...details, requestHeaders: [{ name: 'Accept', value: 'video/*' }] });
     response(details);
     await vi.waitFor(async () => expect((await snapshot()).contexts).toHaveLength(1));
     expect((await snapshot()).candidates).toEqual([]);
     expect((await snapshot()).contexts[0]?.headers).toContainEqual({
-      name: 'cookie',
-      value: 'segment-session=private',
+      name: 'accept',
+      value: 'video/*',
     });
   });
   it('classifies fragments separately and preserves their origin context', async () => {
     const details = resource('https://segments.example.com/part-1.m4s', {
       responseHeaders: [{ name: 'Content-Type', value: 'video/iso.segment' }],
     });
-    request({ ...details, requestHeaders: [{ name: 'Cookie', value: 'segment-session=private' }] });
+    request({ ...details, requestHeaders: [{ name: 'Accept', value: 'video/*' }] });
     response(details);
     await vi.waitFor(async () => expect((await snapshot()).contexts).toHaveLength(1));
     await vi.waitFor(async () =>
@@ -302,7 +305,7 @@ describe('browser discovery integration', () => {
     );
     expect((await snapshot()).contexts[0]?.url).toBe(details.url);
   });
-  it('leaves the badge alone for navigations outside a tab (#121)', async () => {
+  it('leaves the toolbar badge alone after navigation and media discovery', async () => {
     vi.mocked(browser.action.setBadgeText).mockClear();
     await fakeBrowser.webNavigation.onCommitted.trigger({
       tabId: -1,
@@ -328,12 +331,10 @@ describe('browser discovery integration', () => {
       documentLifecycle: 'active',
       frameType: 'outermost_frame',
     });
-    await vi.waitFor(() =>
-      expect(browser.action.setBadgeText).toHaveBeenCalledWith(expect.objectContaining({ tabId })),
-    );
-    expect(browser.action.setBadgeText).not.toHaveBeenCalledWith(
-      expect.objectContaining({ tabId: -1 }),
-    );
+    response(resource('https://cdn.example.com/current.mp4'));
+    await vi.waitFor(async () => expect((await snapshot()).candidates).toHaveLength(1));
+    expect(browser.action.setBadgeText).not.toHaveBeenCalled();
+    expect(browser.action.setBadgeBackgroundColor).not.toHaveBeenCalled();
   });
 
   it('ignores privileged commands from content scripts', async () => {

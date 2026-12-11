@@ -41,13 +41,13 @@ describe('persisted schema repair', () => {
     });
     expect(repaired).toMatchObject({
       enabled: false,
-      forwardCookies: true,
+      forwardCookies: false,
       desktopUnavailable: { action: 'browser', startupTimeoutSeconds: 15, openLink: false },
       interceptionScope: {
         browserDownloads: true,
         magnet: false,
-        ed2k: true,
-        thunder: true,
+        ed2k: false,
+        thunder: false,
         incognito: false,
         otherExtensions: false,
       },

@@ -1,57 +1,36 @@
-<div align="center">
-  <img src="docs/brand/banner.png" alt="Rayburst Connect — Redefining the companion browser extension" width="800" />
-  <p>Send browser downloads and media to <a href="https://github.com/AnInsomniacy/rayburst">Rayburst</a>.</p>
+# Aria2 Connect
 
-![Version](https://img.shields.io/github/v/release/AnInsomniacy/rayburst-connect?label=Version)
-![Build](https://img.shields.io/github/actions/workflow/status/AnInsomniacy/rayburst-connect/ci.yml?branch=main&label=Build)
-![Manifest](https://img.shields.io/badge/manifest-v3-blue)
+**English** · [简体中文](README.zh-CN.md)
 
-  <p>
-    <a href="https://chromewebstore.google.com/detail/ofeajdebdjajhkmcmamagokecnbephhl"><img src="docs/badges/chrome-web-store.png" alt="Get Rayburst Connect from the Chrome Web Store" height="58" /></a>
-    &nbsp;&nbsp;
-    <a href="https://microsoftedge.microsoft.com/addons/detail/loojjolhejmakcdlbidigoniobfanjlb"><img src="docs/badges/edge-add-ons.png" alt="Get Rayburst Connect from Microsoft Edge Add-ons" height="58" /></a>
-    &nbsp;&nbsp;
-    <a href="https://addons.mozilla.org/en-US/firefox/addon/rayburst-connect/"><img src="docs/badges/firefox-add-ons.svg" alt="Get Rayburst Connect for Firefox" height="58" /></a>
-  </p>
+Send browser downloads and direct media files to aria2. Aria2 Connect is a Manifest V3 extension for Chrome, Edge, and Firefox. It talks to the selected aria2 server through its JSON-RPC endpoint at `http://HOST:PORT/jsonrpc`.
 
-</div>
-
-> Requires Rayburst 4 or later on the same Windows, macOS or Linux computer. Configure the desktop Extension API port and secret in the extension settings.
+> Requires a running aria2 instance with RPC enabled. The extension starts with `127.0.0.1:9860` as its default endpoint. If your aria2 uses its standard RPC port, enter `6800` in the extension's connection settings.
 
 ## Features
 
-- **Page media discovery** — Detect HLS/DASH manifests and audio/video sources without interrupting playback. Inspect and choose native tracks from the extension's Sniffer tab, sidebar or full-page workspace through Rayburst's [media API](docs/MEDIA_API.md). See [scope and local testing](docs/MEDIA.md).
-- **Download interception** — Automatically captures browser downloads and routes them to Rayburst for multi-threaded acceleration
-- **Smart filtering** — Ordered checks for interception settings, Alt-click, extension-owned downloads, URL schemes, site rules, MIME types, file extensions, and minimum file size
-- **Alt-click bypass** — Hold Alt while clicking a link to let the browser download it this once
-- **Per-site rules** — Glob-pattern rules (e.g. `*.github.com`) to always intercept, always skip, or defer to global settings
-- **Context menu** — Right-click any link, image, audio, or video → "Download with Rayburst"
-- **Magnet & torrent** — `magnet:` URIs and `.torrent` links are captured and routed to Rayburst, which opens the torrent or saves the file as its settings say
-- **Cookie forwarding** — Cookie forwarding is enabled by default for authenticated downloads and uses required cookie and site permissions
-- **Real-time dashboard** — Popup shows live download/upload speeds, task counts and a task list with progress, pause/resume and show-in-folder
-- **Auto-launch** — Activates Rayburst through its allowlisted Native Messaging host, waits for API readiness, then retries
-- **Duplicate notifications** — Alerts when a repeated download request is skipped
-- **Download bar control** — Optionally hides Chrome's native download shelf (Chromium 115+, not available on Firefox)
-- **Dark mode** — System / Light / Dark with 10 Material You color schemes
-- **i18n** — 27 languages including English, Hindi, Chinese, Japanese, Korean, French, German, Spanish, and more
-- **Diagnostics** — Privacy-sanitized outcome log with severity filters, configurable bounded history (100 events by default), and one-click export
+- **Download interception** — Send eligible browser downloads to aria2. Filter by site, file extension, and minimum size. Hold Alt while clicking a link to let the browser handle it once.
+- **Per-site rules** — Use hostname patterns such as `*.example.com` to always intercept, always skip, or follow the global settings.
+- **Context menu, magnets, and torrents** — Right-click a link, image, audio, or video to send it to aria2. The extension handles magnet links and passes torrent URLs to aria2, which follows its configured torrent behavior.
+- **Server and proxy selection** — Save multiple aria2 endpoints and an optional HTTP proxy for each. Before submitting a download, choose the server and whether the task should use its proxy.
+- **Download dashboard** — The popup opens on **Downloads**. See live download and upload speeds, task progress, and pause or resume controls for the default server. Click **Active**, **Waiting**, or **Done** to filter its task list. Waiting includes paused tasks. Done includes successful downloads. Click the selected filter again to restore the full list, including failures.
+- **Toolbar badge and completion notifications** — The badge shows the number of downloading tasks across the configured servers. Newly completed tasks generate system notifications with their names. Existing completed tasks are used as a baseline when the extension first connects to a server.
+- **Page media discovery** — Browse the **Sniffer** tab, sidebar, or full-page view to inspect discovered audio and video URLs, preview supported sources, and download direct files. The sniffer also identifies HLS/DASH manifests for discovery and preview.
+- **Duplicate notifications and download bar control** — The extension can notify you when it skips a duplicate request. Chromium users can optionally hide the browser's download bar.
+- **Appearance and languages** — Choose System, Light, or Dark and one of 10 Material You color schemes. System mode updates open extension pages as the reported color preference changes. The toolbar download glyph also switches between light and dark variants. The interface includes 27 languages.
+- **Diagnostics and settings backups** — Record download outcomes in a bounded, sanitized local log with severity filters and export. Import and export extension settings.
 
 ## Installation
 
-### From Browser Stores
+### From a build archive
 
-Install Rayburst Connect from the [Chrome Web Store](https://chromewebstore.google.com/detail/ofeajdebdjajhkmcmamagokecnbephhl), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/loojjolhejmakcdlbidigoniobfanjlb), or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/rayburst-connect/).
-
-### From GitHub Releases
-
-Download `rayburst-connect-x.x.x-chromium-mv3.zip` or `rayburst-connect-x.x.x-firefox-mv3.zip` from [Releases](https://github.com/AnInsomniacy/rayburst-connect/releases), unpack it, then load it as described under [From Source](#from-source). If no Rayburst Connect package is available yet, build from source below.
+If your distribution includes a build ZIP, extract the archive for your browser and follow the loading steps below. Version `0.1.0` produces `rayburst-connect-0.1.0-chromium-mv3.zip` and `rayburst-connect-0.1.0-firefox-mv3.zip`. The archive filenames use the package's existing build name.
 
 ### From Source
 
+From the repository directory, install the locked dependencies and build for your browser:
+
 ```bash
-git clone https://github.com/AnInsomniacy/rayburst-connect.git
-cd rayburst-connect
-pnpm install
+pnpm install --frozen-lockfile
 
 # Chrome / Edge
 pnpm build
@@ -60,72 +39,65 @@ pnpm build
 pnpm build:firefox
 ```
 
-Then load the unpacked extension:
+If `pnpm` is unavailable in Windows PowerShell, you can run the pinned version with Node.js and npm:
 
-**Chrome / Edge:**
+```powershell
+npx.cmd --yes pnpm@10.34.1 install --frozen-lockfile
+npx.cmd --yes pnpm@10.34.1 run build:firefox
+```
 
-1. Navigate to `chrome://extensions` (or `edge://extensions`)
-2. Enable **Developer mode**
-3. Click **Load unpacked**
-4. Select the `.output/chromium-mv3` directory
+**Chrome / Edge (Chromium 132 or later)**
 
-**Firefox:**
+1. Open `chrome://extensions` or `edge://extensions`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select `.output/chromium-mv3` or the extracted Chromium build.
 
-1. Navigate to `about:debugging#/runtime/this-firefox`
-2. Click **Load Temporary Add-on...**
-3. Select `.output/firefox-mv3/manifest.json`
+**Firefox 140 or later**
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on...**.
+3. Select `.output/firefox-mv3/manifest.json` or the manifest in the extracted Firefox build.
+
+After rebuilding, reload the extension on the same management page. Firefox removes a temporary add-on when the browser restarts.
+
+## Configuration
+
+1. Enable RPC on your aria2 instance with `enable-rpc=true`. Find its `rpc-listen-port` and `rpc-secret`.
+2. Open the extension's **Connection** settings. Enter the default server's host, port, and RPC secret, test the connection, and save the configuration.
+3. Use **Add server** to add other endpoints. Enter an optional HTTP proxy for each endpoint. For a remote server, `http://127.0.0.1:7890` refers to that server's own loopback interface.
+4. Start a download and choose a server in the confirmation window. Select **Use HTTP proxy** if that server has a proxy and the download supports it.
 
 ## FAQ
 
-<details>
-<summary><strong>What is Rayburst?</strong></summary>
+### What happens when I close the confirmation window?
 
-<br>
+For an intercepted browser download, closing the window or waiting 25 seconds without confirming lets the browser continue the original download. If aria2 rejects the submission before acknowledging it, the browser can also resume. Once aria2 queues the task, any later download failure appears in aria2.
 
-[Rayburst](https://github.com/AnInsomniacy/rayburst) is a full-featured download manager powered by Aria2 Next, built with Tauri 2, Vue 3, and Rust. This extension bridges your browser to the Rayburst desktop app running on your local machine.
+### What does the proxy option cover?
 
-</details>
+The selection applies to the task's HTTP, HTTPS, or FTP transfer on the selected aria2 server. It leaves the browser's proxy settings and the extension's JSON-RPC connection unchanged. BitTorrent peer traffic and SFTP are outside this option.
 
-<details>
-<summary><strong>Do I need the desktop app?</strong></summary>
+### Can this extension download HLS/DASH streams?
 
-<br>
+The extension can identify playlist URLs and preview compatible sources. Direct files can be submitted to aria2. HLS/DASH stream processing, track merging, and browser recording require a separate media engine.
 
-Yes. This extension sends downloads to the Rayburst desktop app via its HTTP API on `127.0.0.1:29110`. Without the desktop app running, the extension will show a "Disconnected" status and cannot process downloads.
+### Why does the extension need site access?
 
-</details>
-
-<details>
-<summary><strong>Why does the extension request broad host permissions?</strong></summary>
-
-<br>
-
-The broad host permissions (`*://*/*`) are required so cookie forwarding works immediately for authenticated downloads from any site. The `chrome.cookies.getAll()` and `webRequest` APIs require matching host permissions for the target domain, and browser downloads can originate from any domain. The same access lets the extension preserve filtered request context and, on Firefox, identify attachment and binary responses before the native save dialog opens. Cookies and filtered request metadata are sent only to the Rayburst API on `127.0.0.1`. Users can disable cookie forwarding and request header forwarding in Settings.
-
-</details>
-
-<details>
-<summary><strong>Does this extension collect any data?</strong></summary>
-
-<br>
-
-No personal data is sent to the developer or third parties. Settings, diagnostics and discovered media context are stored locally. Task handoff and capture storage use the local Rayburst API (`127.0.0.1`). User-requested previews connect directly to the selected media source. No analytics or telemetry. See the [full Privacy Policy](PRIVACY_POLICY.md).
-
-</details>
+The extension looks at requests and media sources on sites you visit so it can intercept eligible downloads and discover downloadable resources. It sends the selected URL and supported request metadata to the chosen aria2 endpoint. Cookie and authorization headers are omitted from aria2 submissions. Preview requests go to the media source. Remote RPC uses HTTP.
 
 ## Development
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 24.16.0 LTS
-- [pnpm](https://pnpm.io/) 10.34.1
-- [Rayburst](https://github.com/AnInsomniacy/rayburst) desktop app running
+- [Node.js](https://nodejs.org/) `>=24.16.0 <27`
+- [pnpm](https://pnpm.io/) `10.34.1` (project-pinned version)
+- aria2 running with JSON-RPC enabled
 
 ### Setup
 
 ```bash
 # Install dependencies
-pnpm install
+pnpm install --frozen-lockfile
 
 # Start the development server with hot reload
 pnpm dev
@@ -135,35 +107,36 @@ pnpm dev
 # Build for production
 pnpm build
 
-# Package as .zip for store submission
+# Create a local build ZIP
 pnpm zip
 ```
 
 ### Project Structure
 
 ```
-rayburst-connect/
+aria2-connect/
 ├── entrypoints/                # Extension entry points
 │   ├── background.ts           #   Service worker — orchestrator wiring, listeners
 │   ├── content.ts              #   Protocol links, media discovery and player controls
 │   ├── media/App.vue           #   Media sidebar and full-page workspace
+│   ├── download-route/         #   Server and proxy confirmation window
+│   ├── toolbar-theme/          #   Chromium color-scheme observer
 │   ├── popup/App.vue           #   Browser action popup — status, speed, task dashboard
 │   └── options/App.vue         #   Full-page settings — one staged-snapshot state model
 ├── lib/                        # Core logic
 │   ├── schema.ts               #   Zod schemas — single source of types + defaults
 │   ├── storage.ts              #   Schema-validated browser.storage access
-│   ├── api.ts                  #   Desktop HTTP API client + error taxonomy
-│   ├── desktop.ts              #   Native Messaging activation + readiness coordination
+│   ├── api.ts                  #   aria2 JSON-RPC client and error handling
 │   ├── browser.ts              #   Permissions, context menu, webRequest helpers
 │   ├── backup.ts               #   Settings backup import/export
 │   ├── diagnostics.ts          #   Sanitized, serialized diagnostic journal
-│   ├── download/               #   Orchestrator, filter pipeline, request context
-│   └── media/                  #   Discovery, source catalogue, inspection and submission
+│   ├── download/               #   Interception, routing, badge, and completion notifications
+│   └── media/                  #   Page media discovery, catalogue, preview, and direct file submission
 ├── shared/                     # Shared UI infrastructure
 │   ├── i18n/                   #   Runtime i18n engine + virtual:locales loader
 │   └── theme.ts                #   M3 color system — bootstrap, CSS vars, Naive UI
 ├── __tests__/                  # Behavior-level unit + integration tests
-├── public/_locales/            # Chrome i18n message bundles (27 languages, SSOT)
+├── public/_locales/            # Extension message bundles for 27 languages
 └── .github/workflows/ci.yml   # CI: compile → test → lint → i18n → format → build
 ```
 
@@ -175,12 +148,12 @@ rayburst-connect/
 | `pnpm dev:firefox`   | Build the Firefox development extension with hot reload |
 | `pnpm build`         | Production build → `.output/chromium-mv3/`              |
 | `pnpm build:firefox` | Production build → `.output/firefox-mv3/`               |
-| `pnpm zip`           | Package Chromium build as `.zip` for store submission   |
-| `pnpm zip:firefox`   | Package Firefox build as `.zip` for AMO submission      |
+| `pnpm zip`           | Package the Chromium build as a ZIP                     |
+| `pnpm zip:firefox`   | Package the Firefox build as a ZIP                      |
 | `pnpm zip:all`       | Package both Chrome and Firefox builds                  |
 | `pnpm test`          | Run all unit and integration tests                      |
 | `pnpm test:watch`    | Run tests in watch mode                                 |
-| `pnpm compile`       | TypeScript type checking (`vue-tsc --noEmit`)           |
+| `pnpm compile`       | Type-check the extension and end-to-end tests           |
 | `pnpm lint`          | ESLint (flat config, Vue 3 + TypeScript)                |
 | `pnpm lint:i18n`     | Validate i18n key consistency across all locales        |
 | `pnpm format`        | Auto-format all files with Prettier                     |
@@ -202,7 +175,7 @@ A self-contained static page for manually verifying download interception:
 npx serve test-site -p 3001
 ```
 
-Covers: Apple IPSW direct links, `.torrent` files and `magnet:` URIs (Sintel, Big Buck Bunny, Debian), `ed2k:` and `thunder:` links, and edge cases (`blob:`, `data:`).
+Use the test page to try direct links, torrent URLs, magnet links, and browser-only URL schemes such as `blob:` and `data:`.
 
 ## Contributing
 
@@ -217,10 +190,12 @@ PRs and issues are welcome! Before submitting:
 
 ## Sponsor
 
-Downloads go faster. Thesis progress does not. If you'd like to help with at least one of those —
+[Support the upstream author](https://github.com/AnInsomniacy/AnInsomniacy/blob/main/SPONSOR.md).
 
-[Consider sponsoring the project ❤️](https://github.com/AnInsomniacy/AnInsomniacy/blob/main/SPONSOR.md) — your support keeps the code open, the releases shipping, and proof that a PhD can ship more than just papers.
+## Acknowledgments
+
+Aria2 Connect is based on [Rayburst Connect](https://github.com/AnInsomniacy/rayburst-connect). OpenAI Codex assisted with the aria2 integration and subsequent extension changes.
 
 ## License
 
-[MIT](https://opensource.org/licenses/MIT) — Copyright (c) 2025-present AnInsomniacy
+[MIT](LICENSE)

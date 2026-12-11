@@ -45,11 +45,11 @@ const legacyDesktop = computed(() => props.desktop && legacyDesktopName(props.de
 
 /** Map API error names to translated messages. */
 const ERROR_I18N: Record<string, [key: string, fallback: string]> = {
-  ApiUnreachableError: ['error_api_unreachable', 'Cannot connect to Rayburst'],
+  ApiUnreachableError: ['error_api_unreachable', 'Cannot connect to aria2'],
   ApiAuthError: ['error_api_auth', 'API secret is incorrect'],
   ApiTimeoutError: ['error_api_timeout', 'Connection timed out'],
-  ApiEngineStartingError: ['error_engine_starting', 'Rayburst engine is starting'],
-  ApiEngineUnavailableError: ['error_engine_unavailable', 'Rayburst engine is unavailable'],
+  ApiEngineStartingError: ['error_engine_starting', 'aria2 engine is starting'],
+  ApiEngineUnavailableError: ['error_engine_unavailable', 'aria2 engine is unavailable'],
   UnknownError: ['error_unknown', 'An unknown error occurred'],
 };
 
@@ -107,7 +107,7 @@ const errorMessage = computed(() => {
       {{
         i18n(
           'options_api_host_remote_hint',
-          'Downloads go to Rayburst on this machine, with their cookies and sign-in headers. Use it only on a network you trust. Allow remote access in Rayburst and set an API secret.',
+          'Remote RPC uses HTTP. Connect only to an aria2 server you trust and set an RPC secret.',
         )
       }}
     </p>
@@ -134,7 +134,7 @@ const errorMessage = computed(() => {
           {{
             desktop?.product === 'motrix-next'
               ? i18n('options_connection_success_motrix', 'Connected · Motrix Next')
-              : i18n('options_connection_success_prefix', 'Connected · Rayburst')
+              : i18n('options_connection_success_prefix', 'Connected · aria2')
           }}
           <NTag size="small" round>v{{ version }}</NTag>
         </span>

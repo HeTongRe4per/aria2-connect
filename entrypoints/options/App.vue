@@ -56,17 +56,15 @@ import {
   type ConnectionStatus,
   type DesktopIdentity,
 } from '@/lib/api';
-import {
-  hasCookieForwardingAccess,
-  hasDownloadUiAccess,
-  requestDownloadUiAccess,
-} from '@/lib/browser';
+import { hasDownloadUiAccess, requestDownloadUiAccess } from '@/lib/browser';
 import { deepEqual, jsonClone } from '@/shared/json';
 import { useAppTheme } from '@/shared/theme';
 import { createI18n, I18N_KEY, useNaiveLocale } from '@/shared/i18n/engine';
 
 import MediaSettingsSection from './components/MediaSettingsSection.vue';
 import OptionsNav from './components/OptionsNav.vue';
+import DownloadServers from './components/DownloadServers.vue';
+import { isValidDownloadProxy } from '@/lib/schema';
 import ConnectionSection from './components/ConnectionSection.vue';
 import BehaviorSection from './components/BehaviorSection.vue';
 import RulesSection from './components/RulesSection.vue';
@@ -268,33 +266,22 @@ async function handleHideDownloadBarChange(value: boolean): Promise<void> {
   );
 }
 
-async function handleForwardCookiesChange(value: boolean): Promise<void> {
-  if (!value) {
-    draft.value.settings.forwardCookies = false;
-    return;
-  }
-  try {
-    if (await hasCookieForwardingAccess()) {
-      draft.value.settings.forwardCookies = true;
-      return;
-    }
-  } catch (error) {
-    draft.value.settings.forwardCookies = false;
-    toast.error(error instanceof Error ? error.message : String(error));
-    return;
-  }
-  draft.value.settings.forwardCookies = false;
-  toast.warning(
-    i18n(
-      'options_permission_cookies_denied',
-      'Grant cookie and site permissions to forward cookies to Rayburst.',
-    ),
-  );
-}
-
 // ─── Save / Discard ─────────────────────────────────────
 
 async function handleSave(): Promise<void> {
+  const { proxy, servers } = draft.value.connection;
+  if (
+    !isValidDownloadProxy(proxy?.trim() ?? '') ||
+    servers?.some(
+      (server) =>
+        !isValidApiHost(server.host.trim()) || !isValidDownloadProxy(server.proxy?.trim() ?? ''),
+    )
+  ) {
+    toast.error(
+      i18n('route_configuration_invalid', 'Check the download server and HTTP proxy settings.'),
+    );
+    return;
+  }
   if (!isValidApiHost(draft.value.connection.host)) {
     toast.error(
       i18n(
@@ -457,8 +444,7 @@ async function gatePermissions(settings: DownloadSettings): Promise<void> {
     canControlDownloadUi &&
     settings.hideDownloadBar &&
     (await hasDownloadUiAccess().catch(() => false));
-  settings.forwardCookies =
-    settings.forwardCookies && (await hasCookieForwardingAccess().catch(() => false));
+  settings.forwardCookies = false;
 }
 
 async function loadFromStorage(): Promise<void> {
@@ -573,7 +559,7 @@ onUnmounted(() => {
           </div>
           <div>
             <h1 class="options-header__title">
-              {{ i18n('options_header_title', 'Rayburst Connect') }}
+              {{ i18n('options_header_title', 'Aria2 Connect') }}
             </h1>
             <p class="options-header__subtitle">
               {{ i18n('options_header_subtitle', 'Extension Settings') }}
@@ -616,6 +602,12 @@ onUnmounted(() => {
                   @update:secret="draft.connection.secret = $event"
                   @test="testConnection"
                 />
+                <DownloadServers
+                  :proxy="draft.connection.proxy"
+                  :servers="draft.connection.servers"
+                  @update:proxy="draft.connection.proxy = $event"
+                  @update:servers="draft.connection.servers = $event"
+                />
               </div>
             </div>
 
@@ -631,21 +623,12 @@ onUnmounted(() => {
                   :hide-download-bar="draft.settings.hideDownloadBar"
                   :show-popup-after-handoff="draft.settings.showPopupAfterHandoff"
                   :can-control-download-ui="canControlDownloadUi"
-                  :desktop-unavailable="draft.settings.desktopUnavailable"
                   :forward-request-headers="draft.settings.forwardRequestHeaders"
-                  :forward-cookies="draft.settings.forwardCookies"
                   :alt-click-bypass="draft.settings.altClickBypass"
                   @update:enabled="handleEnabledChange"
                   @update:scope="handleInterceptionScopeChange"
                   @update:hide-download-bar="handleHideDownloadBarChange"
-                  @update:desktop-unavailable="
-                    draft.settings.desktopUnavailable = {
-                      ...draft.settings.desktopUnavailable,
-                      ...$event,
-                    }
-                  "
                   @update:forward-request-headers="draft.settings.forwardRequestHeaders = $event"
-                  @update:forward-cookies="handleForwardCookiesChange"
                   @update:alt-click-bypass="draft.settings.altClickBypass = $event"
                   @update:show-popup-after-handoff="draft.settings.showPopupAfterHandoff = $event"
                 />
@@ -753,7 +736,7 @@ onUnmounted(() => {
       <!-- ── Footer ──────────────────────────────────────────── -->
       <footer class="options-footer">
         <p>{{ i18n('brand_tagline', 'Redefining the companion browser extension') }}</p>
-        {{ i18nSub('options_footer', [extensionVersion], `Rayburst Connect v${extensionVersion}`) }}
+        {{ i18nSub('options_footer', [extensionVersion], `Aria2 Connect v${extensionVersion}`) }}
       </footer>
     </div>
   </NConfigProvider>

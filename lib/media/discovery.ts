@@ -14,7 +14,6 @@ import { isMissingReceiver } from '../messaging';
 import { captureMediaContext } from './request-context';
 import type { MediaCatalog } from './catalog';
 import { selectMedia } from './rules';
-import { countMediaResources } from './resources';
 
 const HTTP_URLS = ['http://*/*', 'https://*/*'];
 const REQUEST_TTL_MS = 2 * 60_000;
@@ -77,18 +76,6 @@ export function startMediaDiscovery(options: {
     } catch {
       return false;
     }
-  }
-
-  async function updateBadge(tabId: number) {
-    // Navigations outside a tab (prerendering, browser panels such as
-    // Vivaldi's) report tab -1, which the action API rejects (#121).
-    if (tabId < 0) return;
-    const count = await catalog.run((state) => countMediaResources(state.candidates, tabId));
-    await browser.action.setBadgeText({
-      tabId,
-      text: count ? (count > 99 ? '99+' : String(count)) : '',
-    });
-    await browser.action.setBadgeBackgroundColor({ tabId, color: '#7B3ED1' });
   }
 
   async function observe(
@@ -161,7 +148,6 @@ export function startMediaDiscovery(options: {
       lastSeen: now,
       context: cleanContext,
     });
-    await updateBadge(tabId);
   }
 
   browser.webRequest.onSendHeaders.addListener(
@@ -304,7 +290,6 @@ export function startMediaDiscovery(options: {
           ),
       );
     }, true);
-    await updateBadge(tabId);
   }
 
   browser.webNavigation.onCommitted.addListener((details) => {
@@ -324,24 +309,22 @@ export function startMediaDiscovery(options: {
     generations.set(key, next);
     options.requestHeaders.clear(details.tabId);
     safely(
-      catalog
-        .run((state) => {
-          state.candidates = state.candidates.filter(
-            (item) =>
-              item.tabId !== details.tabId ||
-              options.settings().mediaDiscovery.preserveOnNavigation ||
-              (details.frameId !== 0 && item.frameId !== details.frameId) ||
-              Boolean(details.documentId && item.documentId === details.documentId),
-          );
-          state.contexts = state.contexts.filter(
-            (item) =>
-              item.tabId !== details.tabId ||
-              options.settings().mediaDiscovery.preserveOnNavigation ||
-              (details.frameId !== 0 && item.frameId !== details.frameId) ||
-              Boolean(details.documentId && item.documentId === details.documentId),
-          );
-        }, true)
-        .then(() => updateBadge(details.tabId)),
+      catalog.run((state) => {
+        state.candidates = state.candidates.filter(
+          (item) =>
+            item.tabId !== details.tabId ||
+            options.settings().mediaDiscovery.preserveOnNavigation ||
+            (details.frameId !== 0 && item.frameId !== details.frameId) ||
+            Boolean(details.documentId && item.documentId === details.documentId),
+        );
+        state.contexts = state.contexts.filter(
+          (item) =>
+            item.tabId !== details.tabId ||
+            options.settings().mediaDiscovery.preserveOnNavigation ||
+            (details.frameId !== 0 && item.frameId !== details.frameId) ||
+            Boolean(details.documentId && item.documentId === details.documentId),
+        );
+      }, true),
     );
   });
   const sameDocumentNavigation = (details: { tabId: number; frameId: number; url: string }) => {
@@ -373,7 +356,6 @@ export function startMediaDiscovery(options: {
     observe,
     validateCandidate,
     synchronizeTab,
-    updateBadge,
     clearRequests: () => {
       pending.clear();
       recent.clear();

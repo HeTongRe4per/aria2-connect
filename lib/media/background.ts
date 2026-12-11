@@ -50,7 +50,7 @@ export function startMediaBackground(options: {
     );
   }
 
-  const { observe, validateCandidate, synchronizeTab, updateBadge, clearRequests, contextFor } =
+  const { observe, validateCandidate, synchronizeTab, clearRequests, contextFor } =
     startMediaDiscovery({
       catalog,
       ensureConfig: options.ensureConfig,
@@ -101,7 +101,6 @@ export function startMediaBackground(options: {
     probe: workflow.probe,
     observe: async (item) => {
       await catalog.observe(item);
-      await updateBadge(item.tabId);
     },
   });
 
@@ -293,7 +292,6 @@ export function startMediaBackground(options: {
         }
       }
     }, true);
-    for (const tabId of openIds) await updateBadge(tabId).catch(() => undefined);
   }
 
   browser.storage.onChanged.addListener((changes, area) => {

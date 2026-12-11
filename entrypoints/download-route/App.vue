@@ -1,0 +1,165 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, computed } from 'vue';
+import { browser } from 'wxt/browser';
+import { createI18n } from '@/shared/i18n/engine';
+import { useAppTheme } from '@/shared/theme';
+import { loadSnapshot } from '@/lib/storage';
+import { parseUiPrefs } from '@/lib/schema';
+import { z } from '@/lib/validation';
+
+const theme = useAppTheme();
+const id = location.hash.slice(1);
+const { t, setLocale } = createI18n('auto');
+const detailsSchema = z.object({
+  ok: z.literal(true),
+  name: z.string(),
+  automatic: z.boolean(),
+  servers: z.array(z.object({ label: z.string(), proxyAvailable: z.boolean() })).min(1),
+});
+const details = ref<z.output<typeof detailsSchema>>();
+const server = ref(0);
+const useProxy = ref(false);
+const proxyAvailable = computed(() =>
+  Boolean(details.value?.servers[server.value]?.proxyAvailable),
+);
+const busy = ref(false);
+const error = ref('');
+const updateTheme: Parameters<typeof browser.storage.onChanged.addListener>[0] = (
+  changes,
+  area,
+) => {
+  if (area !== 'local' || !changes.uiPrefs) return;
+  const prefs = parseUiPrefs(changes.uiPrefs.newValue);
+  theme.setMode(prefs.theme);
+  theme.setColorScheme(prefs.colorScheme);
+  setLocale(prefs.locale);
+};
+onMounted(async () => {
+  browser.storage.onChanged.addListener(updateTheme);
+  void loadSnapshot().then(({ uiPrefs }) => {
+    setLocale(uiPrefs.locale);
+  });
+  try {
+    const result: unknown = await browser.runtime.sendMessage({ type: 'DOWNLOAD_ROUTE_GET', id });
+    details.value = detailsSchema.parse(result);
+  } catch {
+    error.value = 'route_expired';
+  }
+});
+onUnmounted(() => browser.storage.onChanged.removeListener(updateTheme));
+
+async function send() {
+  if (busy.value || !details.value) return;
+  busy.value = true;
+  error.value = '';
+  try {
+    const response: unknown = await browser.runtime.sendMessage({
+      type: 'DOWNLOAD_ROUTE_SEND',
+      id,
+      server: server.value,
+      useProxy: proxyAvailable.value && useProxy.value,
+    });
+    const result = z.object({ ok: z.boolean(), error: z.string().optional() }).parse(response);
+    if (result.ok) window.close();
+    else error.value = result.error ?? 'route_failed';
+  } catch {
+    error.value = 'route_failed';
+  } finally {
+    busy.value = false;
+  }
+}
+async function skip() {
+  await browser.runtime.sendMessage({ type: 'DOWNLOAD_ROUTE_SKIP', id }).catch(() => undefined);
+  window.close();
+}
+</script>
+
+<template>
+  <main>
+    <h1>{{ t('route_title') }}</h1>
+    <form v-if="details" @submit.prevent="send">
+      <p class="filename">{{ details.name }}</p>
+      <label for="server">{{ t('route_server') }}</label>
+      <select id="server" v-model.number="server" :disabled="busy" @change="useProxy = false">
+        <option v-for="(target, index) in details.servers" :key="target.label" :value="index">
+          {{ target.label }}
+        </option>
+      </select>
+      <label class="check">
+        <input v-model="useProxy" type="checkbox" :disabled="busy || !proxyAvailable" />
+        {{ t('route_use_proxy') }}
+      </label>
+      <p v-if="!proxyAvailable">{{ t('route_proxy_unavailable') }}</p>
+      <p v-if="error" role="alert" class="error">{{ t(error) }}</p>
+      <div class="actions">
+        <button type="button" :disabled="busy" @click="skip">
+          {{ t(details.automatic ? 'route_browser' : 'route_cancel') }}
+        </button>
+        <button class="primary" type="submit" :disabled="busy || Boolean(error)">
+          {{ t(busy ? 'route_sending' : 'media_download') }}
+        </button>
+      </div>
+    </form>
+    <p v-else role="status">{{ t(error || 'route_loading') }}</p>
+    <button v-if="!details && error" @click="skip">{{ t('route_cancel') }}</button>
+  </main>
+</template>
+
+<style>
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+main {
+  padding: 22px;
+}
+h1 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+form {
+  display: grid;
+  gap: 12px;
+}
+p {
+  margin: 0;
+}
+.filename {
+  overflow-wrap: anywhere;
+}
+select,
+button {
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.check,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.primary {
+  background: #6732b8;
+  color: white;
+  border: 1px solid transparent;
+}
+.error {
+  color: light-dark(#ad1432, #ff9bad);
+}
+</style>

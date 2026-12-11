@@ -9,7 +9,7 @@
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { browser } from 'wxt/browser';
 import { NButton, NConfigProvider, NIcon, NSkeleton, NSpin, NTab, NTabs } from 'naive-ui';
-import { AlertCircleOutline, PauseOutline, PlayOutline, RocketOutline } from '@vicons/ionicons5';
+import { AlertCircleOutline, PauseOutline, PlayOutline } from '@vicons/ionicons5';
 import {
   DesktopApiClient,
   checkConnection,
@@ -29,12 +29,6 @@ import {
   updateSettings,
 } from '@/lib/storage';
 import {
-  isActivationErrorCode,
-  parseDesktopActionResponse,
-  type DesktopAction,
-  type DesktopActionResponse,
-} from '@/lib/desktop';
-import {
   DEFAULT_CONNECTION_CONFIG,
   isLocalApiHost,
   parseConnectionConfig,
@@ -50,8 +44,7 @@ import PopupHeader from './components/PopupHeader.vue';
 import StatDashboard from './components/StatDashboard.vue';
 import TaskList from './components/TaskList.vue';
 import MediaPanel from './components/MediaPanel.vue';
-import ResourceCount from './components/ResourceCount.vue';
-import { usePopupNavigation } from './use-navigation';
+import { groupDownloadTasks, type DownloadTaskGroup } from './task-groups';
 
 // ─── i18n + Theme ───────────────────────────────────────
 
@@ -81,9 +74,13 @@ const remoteDesktop = ref(false);
 const globalStat = ref<StatResponse | null>(null);
 const tasks = ref<DesktopTask[]>([]);
 const enabled = ref(true);
-const opening = ref(false);
 const checking = ref(false);
-const { view, count: resourceCount, ready: navigationReady } = usePopupNavigation();
+const view = ref<'downloads' | 'media'>('downloads');
+const taskGroup = ref<DownloadTaskGroup | null>(null);
+const groupedTasks = computed(() => groupDownloadTasks(tasks.value));
+const visibleTasks = computed(() =>
+  taskGroup.value ? groupedTasks.value[taskGroup.value] : tasks.value,
+);
 const settingsReady = ref(false);
 /** The popup opens once the first check settles, so it does not reshape right away. */
 const firstCheckDone = ref(false);
@@ -176,11 +173,11 @@ async function refreshTasks(): Promise<void> {
 
 // ─── Actions ────────────────────────────────────────────
 
-async function controlTask(gid: string, action: 'pause' | 'resume' | 'reveal'): Promise<void> {
+async function controlTask(gid: string, action: 'pause' | 'resume'): Promise<void> {
   if (controlling.has(gid)) return;
   controlling.add(gid);
   const task = tasks.value.find((candidate) => candidate.gid === gid);
-  if (task && action !== 'reveal') {
+  if (task) {
     // A resumed task queues first; the desktop reports when it starts.
     const to = action === 'pause' ? 'paused' : 'waiting';
     pendingStatus.set(gid, { from: task.status, to, until: Date.now() + PENDING_STATUS_MS });
@@ -188,8 +185,7 @@ async function controlTask(gid: string, action: 'pause' | 'resume' | 'reveal'): 
   }
   try {
     if (action === 'pause') await apiClient.pauseTask(gid);
-    else if (action === 'resume') await apiClient.resumeTask(gid);
-    else await apiClient.revealTask(gid);
+    else await apiClient.resumeTask(gid);
   } catch {
     // The list shows the state the desktop reports next.
     pendingStatus.delete(gid);
@@ -213,41 +209,9 @@ function openSettings(): void {
   void browser.runtime.openOptionsPage();
 }
 
-async function launchApp(): Promise<void> {
-  phase.value = 'launching';
-  activationFailed.value = false;
-  try {
-    const response = await sendDesktopAction('START_DESKTOP');
-    if (!response.ok) {
-      if (response.error === 'ApiCompatibilityError' || response.error.startsWith('ApiEngine'))
-        errorType.value = response.error;
-      activationFailed.value = isActivationErrorCode(response.error);
-      phase.value = 'failed';
-      return;
-    }
-    if (!(await fetchData())) phase.value = 'failed';
-  } catch {
-    phase.value = 'failed';
-  }
-}
-
 function dismissNotice(): void {
   noticeDismissed.value = legacyDesktop.value;
   void updateDesktopMemory({ noticeDismissed: noticeDismissed.value }).catch(() => undefined);
-}
-
-/** Allows starting through the desktop's link, then tries again. */
-async function launchThroughLink(): Promise<void> {
-  try {
-    const { settings } = await loadSnapshot();
-    await updateSettings({
-      desktopUnavailable: { ...settings.desktopUnavailable, openLink: true },
-    });
-  } catch {
-    return;
-  }
-  openLink.value = true;
-  await launchApp();
 }
 
 async function checkAgain(): Promise<void> {
@@ -258,19 +222,6 @@ async function checkAgain(): Promise<void> {
   } finally {
     checking.value = false;
   }
-}
-
-async function openApp(): Promise<void> {
-  opening.value = true;
-  try {
-    await sendDesktopAction('OPEN_DESKTOP');
-  } finally {
-    opening.value = false;
-  }
-}
-
-async function sendDesktopAction(type: DesktopAction): Promise<DesktopActionResponse> {
-  return parseDesktopActionResponse(await browser.runtime.sendMessage({ type }));
 }
 
 async function sendBackgroundCommand(type: 'PAUSE_ALL' | 'RESUME_ALL'): Promise<boolean> {
@@ -366,11 +317,7 @@ onUnmounted(() => {
       <!-- One animated height for the whole popup: the window follows it from
            the skeleton to the content, and between tabs, instead of jumping. -->
       <AutoHeight class="popup-content">
-        <div
-          v-if="!settingsReady || !navigationReady || !firstCheckDone"
-          class="popup-skeleton"
-          aria-busy="true"
-        >
+        <div v-if="!settingsReady || !firstCheckDone" class="popup-skeleton" aria-busy="true">
           <div class="popup-skeleton__header">
             <NSkeleton width="64px" height="24px" />
             <NSkeleton width="84px" height="18px" round />
@@ -408,10 +355,6 @@ onUnmounted(() => {
             <NTab name="media">
               <span class="sniffer-tab">
                 <span>{{ i18n('sniffer_tab') }}</span>
-                <ResourceCount
-                  :count="resourceCount"
-                  :label="i18nSub('sniffer_page_count', [String(resourceCount)])"
-                />
               </span>
             </NTab>
           </NTabs>
@@ -451,7 +394,7 @@ onUnmounted(() => {
                     <div class="popup-launching__content">
                       <NSpin size="large" />
                       <div class="popup-launching__copy" role="status" aria-live="polite">
-                        <h2>{{ i18n('popup_launching_title', 'Starting Rayburst') }}</h2>
+                        <h2>{{ i18n('popup_launching_title', 'Starting aria2') }}</h2>
                         <p>
                           {{
                             i18n(
@@ -469,7 +412,13 @@ onUnmounted(() => {
                     key="connected"
                     class="popup-page"
                   >
-                    <StatDashboard :stat="globalStat" :disabled="!enabled" />
+                    <StatDashboard
+                      :stat="globalStat"
+                      :disabled="!enabled"
+                      :selected-group="taskGroup"
+                      :completed-count="groupedTasks.complete.length"
+                      @select-group="taskGroup = taskGroup === $event ? null : $event"
+                    />
                     <Transition name="pop">
                       <LegacyDesktopNotice
                         v-if="legacyDesktop && legacyDesktop !== noticeDismissed"
@@ -481,11 +430,10 @@ onUnmounted(() => {
                     </Transition>
                     <TaskList
                       v-if="!legacyDesktop"
-                      :tasks="tasks"
+                      :tasks="visibleTasks"
                       :remote="remoteDesktop"
                       @pause="(gid) => controlTask(gid, 'pause')"
                       @resume="(gid) => controlTask(gid, 'resume')"
-                      @reveal="(gid) => controlTask(gid, 'reveal')"
                     />
                     <!-- The bulk action that applies shares the footer with opening the app. -->
                     <TransitionGroup tag="div" name="pop" class="popup-actions popup-actions--open">
@@ -506,19 +454,6 @@ onUnmounted(() => {
                             : i18n('popup_action_resume_all', 'Resume All')
                         }}
                       </NButton>
-                      <NButton
-                        key="open"
-                        size="small"
-                        secondary
-                        type="primary"
-                        :loading="opening"
-                        @click="openApp"
-                      >
-                        <template #icon>
-                          <NIcon><RocketOutline /></NIcon>
-                        </template>
-                        {{ i18n('popup_action_open', 'Open Rayburst') }}
-                      </NButton>
                     </TransitionGroup>
                   </section>
 
@@ -536,33 +471,33 @@ onUnmounted(() => {
                         <p class="popup-banner__title">
                           {{
                             errorType === 'ApiEngineStartingError'
-                              ? i18n('error_engine_starting', 'Rayburst engine is starting')
-                              : i18n('error_engine_unavailable', 'Rayburst engine is unavailable')
+                              ? i18n('error_engine_starting', 'aria2 engine is starting')
+                              : i18n('error_engine_unavailable', 'aria2 engine is unavailable')
                           }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             i18n(
                               'error_engine_hint',
-                              'Open Rayburst to check the engine, then reconnect.',
+                              'Open aria2 to check the engine, then reconnect.',
                             )
                           }}
                         </p>
                       </div>
                       <div v-else-if="phase === 'failed'">
                         <p class="popup-banner__title">
-                          {{ i18n('popup_launch_failed_title', 'Could not start Rayburst') }}
+                          {{ i18n('popup_launch_failed_title', 'Could not start aria2') }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             activationFailed && !openLink
                               ? i18n(
                                   'popup_launch_link_hint',
-                                  'The browser can start Rayburst through a link instead.',
+                                  'The browser can start aria2 through a link instead.',
                                 )
                               : i18n(
                                   'popup_launch_failed_hint',
-                                  'Check that Rayburst is installed and its API settings are correct.',
+                                  'Check that aria2 is installed and its API settings are correct.',
                                 )
                           }}
                         </p>
@@ -575,7 +510,7 @@ onUnmounted(() => {
                           {{
                             i18n(
                               'popup_error_auth_hint',
-                              'Check that the API secret in Settings matches your Rayburst configuration.',
+                              'Check that the API secret in Settings matches your aria2 configuration.',
                             )
                           }}
                         </p>
@@ -596,51 +531,22 @@ onUnmounted(() => {
                       </div>
                       <div v-else>
                         <p class="popup-banner__title">
-                          {{ i18n('popup_error_unreachable', 'Cannot connect to Rayburst') }}
+                          {{ i18n('popup_error_unreachable', 'Cannot connect to aria2') }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             i18nSub(
                               'popup_error_unreachable_hint',
                               [String(connectionPort)],
-                              `Make sure Rayburst is running. API port: ${connectionPort}`,
+                              `Make sure aria2 is running. API port: ${connectionPort}`,
                             )
                           }}
                         </p>
                       </div>
                     </div>
                     <div class="popup-actions popup-actions--unavailable">
-                      <NButton
-                        v-if="
-                          errorType === 'ApiEngineStartingError' ||
-                          errorType === 'ApiEngineUnavailableError'
-                        "
-                        size="small"
-                        secondary
-                        :loading="opening"
-                        @click="openApp"
-                        >{{ i18n('popup_action_open', 'Open Rayburst') }}</NButton
-                      >
-                      <NButton
-                        v-if="phase === 'failed' && activationFailed && !openLink"
-                        size="small"
-                        secondary
-                        @click="launchThroughLink"
-                        >{{ i18n('popup_action_launch_link', 'Start Through a Link') }}</NButton
-                      >
-                      <NButton
-                        size="small"
-                        type="primary"
-                        @click="errorType?.startsWith('ApiEngine') ? checkAgain() : launchApp()"
-                      >
-                        <template #icon>
-                          <NIcon><RocketOutline /></NIcon>
-                        </template>
-                        {{
-                          phase === 'failed' || errorType?.startsWith('ApiEngine')
-                            ? i18n('popup_action_retry', 'Try Again')
-                            : i18n('popup_action_launch', 'Launch Rayburst')
-                        }}
+                      <NButton size="small" type="primary" :loading="checking" @click="checkAgain">
+                        {{ i18n('popup_action_retry', 'Try Again') }}
                       </NButton>
                     </div>
                   </section>

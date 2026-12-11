@@ -59,15 +59,50 @@ export function isLocalApiHost(host: string): boolean {
 
 export const DEFAULT_API_HOST = '127.0.0.1';
 
+export function isValidDownloadProxy(value: string): boolean {
+  if (!value) return true;
+  const url = URL.parse(value.includes('://') ? value : 'http://' + value);
+  return Boolean(
+    url &&
+    url.protocol === 'http:' &&
+    url.hostname &&
+    url.pathname === '/' &&
+    !url.search &&
+    !url.hash &&
+    !/\s/.test(value),
+  );
+}
+
+const DownloadProxySchema = z.string().trim().refine(isValidDownloadProxy).optional();
+const Aria2ServerSchema = z.object({
+  host: z.string().trim().refine(isValidApiHost),
+  port: z.number().int().min(1).max(65535),
+  secret: z.string(),
+  proxy: DownloadProxySchema,
+});
+export const DownloadCompletionHistorySchema = z.record(z.string(), z.array(z.string()).max(200));
+export type Aria2Server = z.output<typeof Aria2ServerSchema>;
+
 const ConnectionConfigSchema = lenient(
   z.object({
     host: z.string().trim().refine(isValidApiHost).catch(DEFAULT_API_HOST),
-    port: z.number().int().min(1024).max(65535).catch(29110),
+    port: z.number().int().min(1024).max(65535).catch(9860),
     secret: z.string().catch(''),
+    proxy: DownloadProxySchema.catch(undefined),
+    servers: filteredArray(Aria2ServerSchema).optional(),
   }),
 );
 
 export type ConnectionConfig = z.output<typeof ConnectionConfigSchema>;
+
+export function aria2Servers(config: ConnectionConfig): Aria2Server[] {
+  const endpoints = new Map<string, Aria2Server>();
+  for (const { host, port, secret, proxy } of [config, ...(config.servers ?? [])]) {
+    const key = host.toLowerCase() + ':' + port;
+    if (!endpoints.has(key)) endpoints.set(key, { host, port, secret, proxy });
+  }
+  return [...endpoints.values()];
+}
 
 // ─── Download Settings ──────────────────────────────────
 
@@ -197,7 +232,7 @@ const DownloadSettingsSchema = lenient(
     showPopupAfterHandoff: z.boolean().catch(false),
     desktopUnavailable: lenient(
       z.object({
-        action: z.enum(['launch', 'browser']).catch('launch'),
+        action: z.enum(['launch', 'browser']).catch('browser'),
         startupTimeoutSeconds: z.number().int().min(1).max(60).catch(15),
         // Start the desktop by opening its link in a tab instead of Native Messaging.
         openLink: z.boolean().catch(false),
@@ -205,7 +240,7 @@ const DownloadSettingsSchema = lenient(
     ),
     forwardRequestHeaders: z.boolean().catch(true),
     altClickBypass: z.boolean().catch(true),
-    forwardCookies: z.boolean().catch(true),
+    forwardCookies: z.boolean().catch(false),
     duplicateGuard: lenient(
       z.object({
         enabled: z.boolean().catch(true),
@@ -231,8 +266,8 @@ const DownloadSettingsSchema = lenient(
       z.object({
         browserDownloads: z.boolean().catch(true),
         magnet: z.boolean().catch(true),
-        ed2k: z.boolean().catch(true),
-        thunder: z.boolean().catch(true),
+        ed2k: z.boolean().catch(false),
+        thunder: z.boolean().catch(false),
         // Private-window downloads end up in Rayburst's task list and history.
         incognito: z.boolean().catch(false),
         // Downloads another extension started, e.g. a link resolver.
@@ -373,7 +408,7 @@ const DiagnosticEventsSchema = filteredArray(DiagnosticEventSchema);
 // What the extension learned about the desktop; neither a setting nor backed up.
 
 const DesktopIdentitySchema = z.object({
-  product: z.enum(['rayburst', 'motrix-next']),
+  product: z.enum(['aria2', 'rayburst', 'motrix-next']),
   version: z.string().min(1).max(64),
   /** 1: Motrix Next 3.8+, 2: Rayburst 4.0, 3: Rayburst 4.1 and later. */
   protocol: z.union([z.literal(1), z.literal(2), z.literal(3)]),

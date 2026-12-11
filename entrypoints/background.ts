@@ -1,3 +1,6 @@
+import { startDownloadBadge } from '@/lib/download/active-badge';
+import { createDownloadRouter } from '@/lib/download/routing';
+import { startToolbarTheme } from '@/lib/toolbar-theme';
 import { respondWith } from '@/lib/messaging';
 import { MediaApiError } from '@/lib/api';
 import { browser, type Browser } from 'wxt/browser';
@@ -6,18 +9,11 @@ import { holdChromiumDownload } from '@/lib/download/chromium-takeover';
 import { DuplicateDownloadGuard } from '@/lib/download/duplicate-guard';
 import { RequestHeaderContextStore } from '@/lib/download/request-context';
 import { parseFirefoxDownloadResponse } from '@/lib/download/firefox-response';
-import { ApiAuthError, ApiCompatibilityError, ApiEngineError, DesktopApiClient } from '@/lib/api';
+import { ApiAuthError, ApiEngineError, DesktopApiClient } from '@/lib/api';
 import { startMediaBackground } from '@/lib/media/background';
 import { fileRequestContext } from '@/lib/media/request-context';
 import { mediaFileName } from '@/lib/media/detection';
-import {
-  DesktopActivationError,
-  activateDesktop,
-  createDesktopActivationCoordinator,
-  desktopLink,
-  nativeHosts,
-  type DesktopActionResponse,
-} from '@/lib/desktop';
+import type { DesktopActionResponse } from '@/lib/desktop';
 import {
   CONTEXT_MENU_CONTEXTS,
   CONTEXT_MENU_ID,
@@ -32,18 +28,14 @@ import {
   type ExternalProtocol,
 } from '@/lib/browser';
 import {
-  loadDesktopMemory,
   loadDiagnosticEvents,
   loadSnapshot,
   rememberDesktop,
   saveDiagnosticEvents,
-  updateDesktopMemory,
-  updateSettings,
 } from '@/lib/storage';
 import {
   DEFAULT_DIAGNOSTIC_SETTINGS,
   DEFAULT_DOWNLOAD_SETTINGS,
-  isLocalApiHost,
   parseConnectionConfig,
   parseDownloadSettings,
   parseDiagnosticSettings,
@@ -60,18 +52,28 @@ import { resolveLocaleId } from '@/shared/i18n/dictionaries';
 import { FALLBACK_LOCALE } from '@/shared/i18n/locales';
 
 export default defineBackground(() => {
+  function aria2Settings(value: typeof DEFAULT_DOWNLOAD_SETTINGS) {
+    return {
+      ...value,
+      forwardCookies: false,
+      interceptionScope: { ...value.interceptionScope, ed2k: false, thunder: false },
+      desktopUnavailable: { ...value.desktopUnavailable, action: 'browser' as const },
+    };
+  }
+
   // ─── State (restored from storage on each SW wake) ────
   let settings: DownloadSettings = structuredClone(DEFAULT_DOWNLOAD_SETTINGS);
   let siteRules: SiteRule[] = [];
   let configLoaded = false;
 
   const bgI18n = new I18nEngine(FALLBACK_LOCALE);
+  if (!import.meta.env.FIREFOX) startToolbarTheme();
   const diagnosticLog = createDiagnosticJournal({
     load: loadDiagnosticEvents,
     save: saveDiagnosticEvents,
     maxEvents: DEFAULT_DIAGNOSTIC_SETTINGS.maxEvents,
     onPersistError: (error) => {
-      console.warn('[Rayburst] Diagnostic persistence failed:', error);
+      console.warn('[aria2] Diagnostic persistence failed:', error);
     },
   });
   const requestHeaderContexts = new RequestHeaderContextStore();
@@ -81,7 +83,6 @@ export default defineBackground(() => {
   const desktopClient = new DesktopApiClient(connectionConfig, (desktop) => {
     void rememberDesktop(desktop).catch(() => undefined);
   });
-  const activateDesktopAndWait = createDesktopActivationCoordinator();
 
   // ─── Logging ──────────────────────────────────────────
 
@@ -112,7 +113,7 @@ export default defineBackground(() => {
     configLoadPromise ??= (async () => {
       try {
         const data = await loadSnapshot();
-        settings = data.settings;
+        settings = aria2Settings(data.settings);
         diagnosticLog.setMaxEvents(data.diagnostics.maxEvents);
         siteRules = data.siteRules;
         connectionConfig = data.connection;
@@ -156,45 +157,6 @@ export default defineBackground(() => {
 
   // ─── Desktop Activation ───────────────────────────────
 
-  /**
-   * Starts the desktop through Native Messaging, or through its link in a tab
-   * when the user chose the link. Unattended Native Messaging failures
-   * suggest the link once; the popup suggests it on its own.
-   */
-  async function activateDesktopApp(unattended: boolean): Promise<(() => void) | void> {
-    await ensureConfigLoaded();
-    // A Rayburst on another machine cannot be started from here; it is waited for.
-    if (!isLocalApiHost(connectionConfig.host)) return;
-    const protocol = (await loadDesktopMemory()).desktop?.protocol ?? null;
-    if (settings.desktopUnavailable.openLink) {
-      const link = desktopLink(protocol);
-      logInfo('desktop_link_opened', 'Rayburst was started through its link', { link });
-      return openDesktopLink(link);
-    }
-    try {
-      await activateDesktop(
-        (hostName, message) => browser.runtime.sendNativeMessage(hostName, message),
-        nativeHosts(protocol, import.meta.env.FIREFOX),
-      );
-    } catch (error) {
-      if (unattended && error instanceof DesktopActivationError) void suggestDesktopLink();
-      throw error;
-    }
-  }
-
-  /** A focused tab shows the browser's confirmation for the link. */
-  async function openDesktopLink(url: string): Promise<() => void> {
-    const { id } = await browser.tabs.create({ url, active: true });
-    const close = () => {
-      clearTimeout(timer);
-      if (id !== undefined) void browser.tabs.remove(id).catch(() => undefined);
-    };
-    // Closed when the wait ends, or after a minute when nothing waits.
-    const timer = setTimeout(close, 60_000);
-    return close;
-  }
-
-  const DESKTOP_LINK_NOTIFICATION = 'desktop-link';
   const DESKTOP_UNREACHABLE_NOTIFICATION = 'desktop-unreachable';
 
   /** One notice per burst: a page of downloads falls back together. */
@@ -210,7 +172,7 @@ export default defineBackground(() => {
         title: bgI18n.t('notification_desktop_unreachable_title', 'Downloading in the browser'),
         message: bgI18n.t(
           'notification_desktop_unreachable_body',
-          'Rayburst did not respond in time, so the browser kept this download.',
+          'aria2 did not respond in time, so the browser kept this download.',
         ),
       });
     } catch (error) {
@@ -219,41 +181,6 @@ export default defineBackground(() => {
       });
     }
   }
-
-  async function suggestDesktopLink(): Promise<void> {
-    try {
-      if ((await loadDesktopMemory()).linkSuggested) return;
-      await updateDesktopMemory({ linkSuggested: true });
-      await browser.notifications.create(DESKTOP_LINK_NOTIFICATION, {
-        type: 'basic',
-        iconUrl: NOTIFICATION_ICON,
-        title: bgI18n.t('popup_launch_failed_title', 'Could not start Rayburst'),
-        message: bgI18n.t(
-          'notification_desktop_link_body',
-          'Click to let the browser start Rayburst through a link instead.',
-        ),
-      });
-    } catch (error) {
-      logWarn('notification_failed', 'Start suggestion could not be shown', {
-        error: errorMessage(error),
-      });
-    }
-  }
-
-  // The notification offers the fallback; clicking it is the consent.
-  browser.notifications.onClicked.addListener((id) => {
-    if (id !== DESKTOP_LINK_NOTIFICATION) return;
-    void browser.notifications.clear(id);
-    void ensureConfigLoaded()
-      .then(() =>
-        updateSettings({ desktopUnavailable: { ...settings.desktopUnavailable, openLink: true } }),
-      )
-      .catch((error) => {
-        logWarn('config_load_failed', 'The link fallback could not be turned on', {
-          error: errorMessage(error),
-        });
-      });
-  });
 
   // ─── Orchestrator ─────────────────────────────────────
 
@@ -292,6 +219,18 @@ export default defineBackground(() => {
     browser.downloads.onChanged.addListener(listener);
     await settle();
   }
+
+  const refreshDownloadBadge = startDownloadBadge(
+    async () => {
+      await ensureConfigLoaded();
+      return connectionConfig;
+    },
+    () => bgI18n.t('notification_download_complete', 'Download complete'),
+  );
+  const downloadRouter = createDownloadRouter(
+    () => connectionConfig,
+    () => void refreshDownloadBadge(),
+  );
 
   const browserBypass = new BrowserBypass();
   const orchestrator = new DownloadOrchestrator({
@@ -348,17 +287,8 @@ export default defineBackground(() => {
     isBypassed: (urls) => browserBypass.matches(urls),
     duplicateGuard: duplicateDownloadGuard,
     desktopClient,
-    activateDesktop: (timeoutMs) =>
-      activateDesktopAndWait({
-        activate: () => activateDesktopApp(true),
-        checkReady: () => desktopClient.checkReady(),
-        isRunning: () => desktopClient.isRunning(),
-        isFatalReadinessError: (error) =>
-          error instanceof ApiAuthError ||
-          error instanceof ApiCompatibilityError ||
-          error instanceof ApiEngineError,
-        maxWaitMs: timeoutMs,
-      }),
+    chooseAndSubmit: downloadRouter.chooseAndSubmit,
+    activateDesktop: async () => false,
     onDuplicateBlocked: () => {
       const payload = buildDuplicateDownloadNotification(
         bgI18n.t('notification_duplicate_guard_title', 'Task submitted'),
@@ -465,17 +395,7 @@ export default defineBackground(() => {
         candidateId,
         error,
       }),
-    activate: () =>
-      activateDesktopAndWait({
-        activate: () => activateDesktopApp(true),
-        checkReady: () => desktopClient.checkReady(),
-        isRunning: () => desktopClient.isRunning(),
-        isFatalReadinessError: (error) =>
-          error instanceof ApiAuthError ||
-          error instanceof ApiCompatibilityError ||
-          error instanceof ApiEngineError,
-        maxWaitMs: settings.desktopUnavailable.startupTimeoutSeconds * 1000,
-      }),
+    activate: async () => false,
   });
 
   // ─── Download Interception ────────────────────────────
@@ -584,7 +504,7 @@ export default defineBackground(() => {
       () =>
         logWarn(
           'download_handoff_deadline',
-          'The browser named the download before Rayburst answered',
+          'The browser named the download before aria2 answered',
           {
             downloadId: item.id,
             stage: orchestrator.handoffStage(item.id) ?? 'start',
@@ -603,7 +523,7 @@ export default defineBackground(() => {
   // ─── Context Menu ─────────────────────────────────────
 
   function contextMenuTitle(): string {
-    return bgI18n.t('context_menu_download', 'Download with Rayburst');
+    return bgI18n.t('context_menu_download', 'Download with aria2');
   }
 
   function registerContextMenu(): void {
@@ -668,16 +588,6 @@ export default defineBackground(() => {
     }
 
     const browserMode = settings.desktopUnavailable.action === 'browser';
-    if (browserMode && !(await desktopClient.isReady())) {
-      logWarn('download_restored_to_browser', 'Browser retained the protocol link', {
-        url: msg.url,
-        protocol: msg.protocol,
-        reason: 'desktop-unavailable',
-        mode: 'continued',
-      });
-      return { disposition: 'browser' };
-    }
-
     try {
       await orchestrator.sendUrl(msg.url, '', {
         source: 'external-protocol',
@@ -687,72 +597,6 @@ export default defineBackground(() => {
     } catch {
       // The orchestrator records the terminal delivery failure.
       return { disposition: browserMode ? 'browser' : 'handled' };
-    }
-  }
-
-  async function handleDesktopOpen(): Promise<DesktopActionResponse> {
-    try {
-      await activateDesktopApp(false);
-      return { ok: true };
-    } catch (error) {
-      const code = error instanceof DesktopActivationError ? error.code : 'unknown';
-      const cause = error instanceof DesktopActivationError ? error.cause : undefined;
-      const nativeError =
-        cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
-      logError('desktop_activation_failed', 'Rayburst could not be activated', {
-        source: 'popup',
-        reason: code,
-        ...(nativeError ? { nativeError } : {}),
-      });
-      return { ok: false, error: code };
-    }
-  }
-
-  async function handleDesktopStart(): Promise<DesktopActionResponse> {
-    await ensureConfigLoaded();
-    try {
-      const ready = await activateDesktopAndWait({
-        activate: () => activateDesktopApp(false),
-        checkReady: () => desktopClient.checkReady(),
-        isFatalReadinessError: (error) =>
-          error instanceof ApiAuthError ||
-          error instanceof ApiCompatibilityError ||
-          error instanceof ApiEngineError,
-        maxWaitMs: settings.desktopUnavailable.startupTimeoutSeconds * 1000,
-      });
-      if (ready) return { ok: true };
-
-      logError('desktop_activation_failed', 'Rayburst did not become ready', {
-        source: 'popup',
-        reason: 'readiness-timeout',
-      });
-      return { ok: false, error: 'readiness_timeout' };
-    } catch (error) {
-      if (error instanceof ApiCompatibilityError) {
-        logWarn('desktop_incompatible', 'The connected desktop is not supported', {
-          source: 'popup',
-          version: error.version ?? '',
-          reason: error.name,
-        });
-        return { ok: false, error: error.name };
-      }
-      if (error instanceof ApiEngineError) return { ok: false, error: error.name };
-      const authFailure = error instanceof ApiAuthError;
-      const code =
-        error instanceof DesktopActivationError
-          ? error.code
-          : authFailure
-            ? 'api_auth_failed'
-            : 'unknown';
-      const cause = error instanceof DesktopActivationError ? error.cause : undefined;
-      const nativeError =
-        cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
-      logError(
-        authFailure ? 'api_auth_failed' : 'desktop_activation_failed',
-        authFailure ? 'Rayburst rejected the API credentials' : 'Rayburst could not be started',
-        { source: 'popup', reason: code, ...(nativeError ? { nativeError } : {}) },
-      );
-      return { ok: false, error: code };
     }
   }
 
@@ -770,8 +614,8 @@ export default defineBackground(() => {
       logError(
         authFailure ? 'api_auth_failed' : 'api_unreachable',
         authFailure
-          ? 'Rayburst rejected the API credentials'
-          : 'Rayburst could not complete the requested action',
+          ? 'aria2 rejected the API credentials'
+          : 'aria2 could not complete the requested action',
         { source: 'popup', action, error: errorMessage(error) },
       );
       return { ok: false, error: errorMessage(error) };
@@ -779,10 +623,14 @@ export default defineBackground(() => {
   }
 
   browser.runtime.onMessage.addListener(
-    respondWith((msg) => {
+    respondWith((msg, sender) => {
+      const route = downloadRouter.handleMessage(msg, sender.url);
+      if (route) return route;
       if (msg === null || typeof msg !== 'object') return undefined;
-      if ('type' in msg && msg.type === 'OPEN_DESKTOP') return handleDesktopOpen();
-      if ('type' in msg && msg.type === 'START_DESKTOP') return handleDesktopStart();
+      if ('type' in msg && msg.type === 'OPEN_DESKTOP')
+        return Promise.resolve<DesktopActionResponse>({ ok: false, error: 'unknown' });
+      if ('type' in msg && msg.type === 'START_DESKTOP')
+        return Promise.resolve<DesktopActionResponse>({ ok: false, error: 'unknown' });
       if ('type' in msg && msg.type === 'CLEAR_DIAGNOSTICS') {
         return ensureConfigLoaded()
           .then(() => diagnosticLog.clear())
@@ -815,9 +663,10 @@ export default defineBackground(() => {
     if (changes.connection?.newValue) {
       connectionConfig = parseConnectionConfig(changes.connection.newValue);
       desktopClient.updateConfig(connectionConfig);
+      void refreshDownloadBadge();
     }
     if (changes.settings?.newValue) {
-      settings = parseDownloadSettings(changes.settings.newValue);
+      settings = aria2Settings(parseDownloadSettings(changes.settings.newValue));
       applyDownloadBarPreferenceSafely();
       syncFilenameListener();
     }

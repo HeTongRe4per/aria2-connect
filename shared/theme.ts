@@ -33,6 +33,11 @@ function resolveThemeClass(preference: ThemePreference, systemIsDark: boolean): 
 function applyThemeToDocument(prefs: UiPrefs, systemIsDark: boolean): void {
   const themeClass = resolveThemeClass(prefs.theme, systemIsDark);
   document.documentElement.className = themeClass;
+  document.documentElement.style.colorScheme = themeClass;
+  document.documentElement.style.setProperty(
+    '--color-brand-logo',
+    themeClass === 'dark' ? '#fff' : '#111',
+  );
   const vars = createThemeVars({
     seedHex: resolveScheme(prefs.colorScheme).seed,
     isDark: themeClass === 'dark',

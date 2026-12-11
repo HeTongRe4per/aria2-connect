@@ -3,11 +3,11 @@
     "message": "Website"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "Downloads und erkannte Medien an Rayburst senden, mit Mediensuche, Vorschau und Aufnahmefunktionen.",
+    "message": "Downloads und erkannte Medien an aria2 senden, mit Mediensuche, Vorschau und Aufnahmefunktionen.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +31,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Rayburst starten",
+    "message": "aria2 starten",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Rayburst öffnen",
+    "message": "aria2 öffnen",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "Verbindung zu Rayburst nicht möglich",
+    "message": "Verbindung zu aria2 nicht möglich",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +87,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Mit Rayburst herunterladen",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "Mit aria2 herunterladen",
+    "description": "Context menu item for downloading a link with aria2"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "Aria2 Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +103,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "Verbunden · Rayburst",
+    "message": "Verbunden · aria2",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +127,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "Aria2 Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -220,7 +220,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "Check that the API secret in Settings matches your Rayburst configuration.",
+    "message": "Check that the API secret in Settings matches your aria2 configuration.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -233,17 +233,17 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Make sure Rayburst is running. API port: $1",
+    "message": "Make sure aria2 is running. API port: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "29110"
+        "example": "9860"
       }
     }
   },
@@ -260,11 +260,11 @@
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Wenn Rayburst nicht verfügbar ist",
+    "message": "Wenn aria2 nicht verfügbar ist",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Rayburst starten",
+    "message": "aria2 starten",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +276,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "Rayburst über einen Browser-Link starten (alte Methode)",
+    "message": "aria2 über einen Browser-Link starten (alte Methode)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +310,7 @@
     "message": "Hostname oder IP-Adresse eingeben, ohne http:// und ohne Port."
   },
   "options_api_host_remote_hint": {
-    "message": "Downloads gehen mit ihren Cookies und Anmeldedaten an Rayburst auf dem Rechner unter dieser Adresse. Nur in vertrauenswürdigen Netzwerken verwenden. Auf diesem Rechner in Rayburst den Fernzugriff erlauben und ein API-Geheimnis festlegen."
+    "message": "Downloads gehen mit ihren Cookies und Anmeldedaten an aria2 auf dem Rechner unter dieser Adresse. Nur in vertrauenswürdigen Netzwerken verwenden. Auf diesem Rechner in aria2 den Fernzugriff erlauben und ein API-Geheimnis festlegen."
   },
   "options_api_port_label": {
     "message": "API Port",
@@ -325,7 +325,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Cannot connect to Rayburst",
+    "message": "Cannot connect to aria2",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +341,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Popup nach dem Senden an Rayburst anzeigen"
+    "message": "Popup nach dem Senden an aria2 anzeigen"
   },
   "options_forward_request_headers_label": {
     "message": "Anfrage-Header weiterleiten",
@@ -356,7 +356,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "Erteile Cookie- und Websiteberechtigungen, um Cookies an Rayburst weiterzuleiten.",
+    "message": "Erteile Cookie- und Websiteberechtigungen, um Cookies an aria2 weiterzuleiten.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +380,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "Downloads aus privaten Fenstern gehen an Rayburst und erscheinen in dessen Aufgabenliste und Verlauf. Der Browser muss diese Erweiterung außerdem in privaten Fenstern erlauben.",
+    "message": "Downloads aus privaten Fenstern gehen an aria2 und erscheinen in dessen Aufgabenliste und Verlauf. Der Browser muss diese Erweiterung außerdem in privaten Fenstern erlauben.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +388,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "Zum Beispiel Links, die eine Link-Entsperr-Erweiterung auflöst. Rayburst übernimmt erst, nachdem es geprüft hat, dass es dieselbe Datei erhält.",
+    "message": "Zum Beispiel Links, die eine Link-Entsperr-Erweiterung auflöst. aria2 übernimmt erst, nachdem es geprüft hat, dass es dieselbe Datei erhält.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +404,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "An Rayburst übertragen",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "An aria2 übertragen",
+    "description": "Option label for routing unknown-size downloads to aria2."
   },
   "options_min_size_unknown_skip": {
     "message": "An Browser übertragen",
@@ -423,7 +423,7 @@
     "message": "Download im Browser"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst hat nicht rechtzeitig geantwortet, daher lädt der Browser diese Datei herunter."
+    "message": "aria2 hat nicht rechtzeitig geantwortet, daher lädt der Browser diese Datei herunter."
   },
   "notification_duplicate_guard_title": {
     "message": "Aufgabe übermittelt",
@@ -434,7 +434,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "Klicke hier, um das Starten von Rayburst über einen Browser-Link zu aktivieren.",
+    "message": "Klicke hier, um das Starten von aria2 über einen Browser-Link zu aktivieren.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +470,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "An Rayburst senden",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "An aria2 senden",
+    "description": "Option label for routing a matched extension to aria2."
   },
   "options_file_extension_action_skip": {
     "message": "Browser verwenden",
@@ -554,7 +554,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "Rayburst wird gestartet",
+    "message": "aria2 wird gestartet",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +562,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "Rayburst konnte nicht gestartet werden",
+    "message": "aria2 konnte nicht gestartet werden",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Prüfe, ob Rayburst installiert ist und die API-Einstellungen stimmen.",
+    "message": "Prüfe, ob aria2 installiert ist und die API-Einstellungen stimmen.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "Der Browser kann Rayburst stattdessen über einen Link starten.",
+    "message": "Der Browser kann aria2 stattdessen über einen Link starten.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +780,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "Download in Rayburst erstellt.",
+    "message": "Download in aria2 erstellt.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +800,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "Diese Desktop-Version kann keine Streams herunterladen. Installiere die neueste Rayburst-Version.",
+    "message": "Diese Desktop-Version kann keine Streams herunterladen. Installiere die neueste aria2-Version.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +812,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Rayburst starten und Verbindungseinstellungen prüfen.",
+    "message": "aria2 starten und Verbindungseinstellungen prüfen.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +828,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "Bei null läuft die Aufnahme bis zum Stopp in Rayburst.",
+    "message": "Bei null läuft die Aufnahme bis zum Stopp in aria2.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -856,11 +856,11 @@
     "description": "Media discovery: cancelling"
   },
   "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+    "message": "aria2"
   },
   "brand_tagline": {
     "message": "Wir definieren die begleitende Browsererweiterung neu",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized Aria2 Connect brand slogan"
   },
   "resources_current": {
     "message": "Aktuelle Seite"
@@ -1148,10 +1148,10 @@
     "message": "Desktop-Version nicht unterstützt"
   },
   "connection_upgrade_hint": {
-    "message": "Installiere die neueste Rayburst-Version und verbinde dich erneut."
+    "message": "Installiere die neueste aria2-Version und verbinde dich erneut."
   },
   "connection_legacy_title": {
-    "message": "Auf die neueste Rayburst-Version aktualisieren",
+    "message": "Auf die neueste aria2-Version aktualisieren",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1169,19 +1169,19 @@
     "description": "Accessible label of the button that closes the popup update notice"
   },
   "connection_get_rayburst": {
-    "message": "Rayburst herunterladen"
+    "message": "aria2 herunterladen"
   },
   "connection_check_again": {
     "message": "Erneut prüfen"
   },
   "error_engine_starting": {
-    "message": "Rayburst-Engine startet"
+    "message": "aria2-Engine startet"
   },
   "error_engine_unavailable": {
-    "message": "Rayburst-Engine nicht verfügbar"
+    "message": "aria2-Engine nicht verfügbar"
   },
   "error_engine_hint": {
-    "message": "Rayburst öffnen, die Engine prüfen und erneut verbinden."
+    "message": "aria2 öffnen, die Engine prüfen und erneut verbinden."
   },
   "popup_site_rules": {
     "message": "Aktuelle Website"
@@ -1235,5 +1235,62 @@
   "media_track_files": {
     "message": "Spurdateien",
     "description": "Media discovery: shows or hides the track files of a complete video"
+  },
+  "route_primary_proxy": {
+    "message": "Default server HTTP proxy"
+  },
+  "route_proxy_hint": {
+    "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
+  },
+  "route_server": {
+    "message": "Download server"
+  },
+  "route_http_proxy": {
+    "message": "HTTP proxy"
+  },
+  "route_add_server": {
+    "message": "Add server"
+  },
+  "route_remove_server": {
+    "message": "Remove server"
+  },
+  "route_configuration_invalid": {
+    "message": "Check the download server and HTTP proxy settings."
+  },
+  "route_title": {
+    "message": "Send download to aria2"
+  },
+  "route_use_proxy": {
+    "message": "Use HTTP proxy"
+  },
+  "route_proxy_unavailable": {
+    "message": "No HTTP proxy is available for this server or download type."
+  },
+  "route_browser": {
+    "message": "Use browser"
+  },
+  "route_cancel": {
+    "message": "Close"
+  },
+  "route_sending": {
+    "message": "Sending…"
+  },
+  "route_loading": {
+    "message": "Loading…"
+  },
+  "route_expired": {
+    "message": "The confirmation expired. Start the download again to send it to aria2."
+  },
+  "route_invalid": {
+    "message": "Choose an available server and proxy option."
+  },
+  "route_failed": {
+    "message": "The server did not confirm the download. Check the selected server."
+  },
+  "route_auth": {
+    "message": "The selected server rejected its RPC secret."
+  },
+  "notification_download_complete": {
+    "message": "Download complete"
   }
 }
