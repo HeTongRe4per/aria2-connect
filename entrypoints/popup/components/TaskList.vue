@@ -4,6 +4,7 @@ import { computed, type Component } from 'vue';
 import { NButton, NIcon } from 'naive-ui';
 import {
   AlertCircleOutline,
+  CloseOutline,
   CloudDownloadOutline,
   PauseOutline,
   PlayOutline,
@@ -18,8 +19,14 @@ const props = defineProps<{
   tasks: DesktopTask[];
   /** Rayburst runs on another machine, whose folders cannot be shown here. */
   remote?: boolean;
+  changingHistory: boolean;
 }>();
-const emit = defineEmits<{ pause: [gid: string]; resume: [gid: string] }>();
+const emit = defineEmits<{
+  pause: [gid: string];
+  resume: [gid: string];
+  cancel: [gid: string];
+  removeResult: [gid: string];
+}>();
 const { t: i18n } = useI18n();
 
 const rows = computed(() =>
@@ -72,6 +79,8 @@ function detail(task: DesktopTask): string {
       return `${i18n('popup_task_paused', 'Paused')} · ${progress(task)}`;
     case 'complete':
       return formatBytes(task.totalLength);
+    case 'removed':
+      return i18n('popup_cancel_download', 'Cancel download');
     default:
       return task.errorMessage || i18n('popup_task_failed', 'Failed');
   }
@@ -109,7 +118,34 @@ function detail(task: DesktopTask): string {
           </NIcon>
         </template>
       </NButton>
-      <NIcon v-else :size="16" class="task-row__error" :title="row.detail">
+      <NButton
+        v-if="row.task.status === 'paused' || row.task.status === 'complete'"
+        quaternary
+        circle
+        size="tiny"
+        :disabled="changingHistory"
+        :title="
+          i18n(row.task.status === 'complete' ? 'media_settings_remove' : 'popup_cancel_download')
+        "
+        :aria-label="
+          i18n(row.task.status === 'complete' ? 'media_settings_remove' : 'popup_cancel_download')
+        "
+        @click="
+          row.task.status === 'complete'
+            ? emit('removeResult', row.task.gid)
+            : emit('cancel', row.task.gid)
+        "
+      >
+        <template #icon
+          ><NIcon><CloseOutline /></NIcon
+        ></template>
+      </NButton>
+      <NIcon
+        v-if="row.task.status === 'error'"
+        :size="16"
+        class="task-row__error"
+        :title="row.detail"
+      >
         <AlertCircleOutline />
       </NIcon>
     </li>
@@ -214,6 +250,7 @@ function detail(task: DesktopTask): string {
   background: var(--color-outline);
 }
 
+.task-row--removed .task-row__detail,
 .task-row--error .task-row__detail,
 .task-row__error {
   color: var(--color-error);

@@ -1,4 +1,10 @@
 {
+  "host_alias": {
+    "message": "Host alias"
+  },
+  "all_hosts": {
+    "message": "All hosts"
+  },
   "options_website": {
     "message": "Website"
   },
@@ -233,7 +239,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -243,7 +249,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -1253,6 +1259,14 @@
   "route_proxy_hint": {
     "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
   },
+  "route_directory_hint": {
+    "message": "Leave blank to use the Aria2 host’s default directory",
+    "description": "Placeholder for the optional download directory on the Aria2 host"
+  },
+  "route_directory": {
+    "message": "Download location",
+    "description": "Download confirmation: destination directory on the aria2 server"
+  },
   "route_server": {
     "message": "Download server"
   },
@@ -1303,5 +1317,11 @@
   },
   "notification_download_complete": {
     "message": "Download complete"
+  },
+  "popup_cancel_download": {
+    "message": "Cancel download"
+  },
+  "popup_clear_history": {
+    "message": "Clear download history"
   }
 }

@@ -4,7 +4,7 @@
 
 Send browser downloads and direct media files to aria2. Aria2 Connect is a Manifest V3 extension for Chrome, Edge, and Firefox. It talks to the selected aria2 server through its JSON-RPC endpoint at `http://HOST:PORT/jsonrpc`.
 
-> Requires a running aria2 instance with RPC enabled. The extension starts with `127.0.0.1:9860` as its default endpoint. If your aria2 uses its standard RPC port, enter `6800` in the extension's connection settings.
+> Requires a running aria2 instance with RPC enabled. The extension defaults to `127.0.0.1:6800`. Set a custom RPC port in the extension's connection settings if needed.
 
 ## Features
 
@@ -12,7 +12,7 @@ Send browser downloads and direct media files to aria2. Aria2 Connect is a Manif
 - **Per-site rules** — Use hostname patterns such as `*.example.com` to always intercept, always skip, or follow the global settings.
 - **Context menu, magnets, and torrents** — Right-click a link, image, audio, or video to send it to aria2. The extension handles magnet links and passes torrent URLs to aria2, which follows its configured torrent behavior.
 - **Server and proxy selection** — Save multiple aria2 endpoints and an optional HTTP proxy for each. Before submitting a download, choose the server and whether the task should use its proxy.
-- **Download dashboard** — The popup opens on **Downloads**. See live download and upload speeds, task progress, and pause or resume controls for the default server. Click **Active**, **Waiting**, or **Done** to filter its task list. Waiting includes paused tasks. Done includes successful downloads. Click the selected filter again to restore the full list, including failures.
+- **Download dashboard** — View live speeds and task progress across all hosts or on one server, filter tasks by status, and manage downloads from the list.
 - **Toolbar badge and completion notifications** — The badge shows the number of downloading tasks across the configured servers. Newly completed tasks generate system notifications with their names. Existing completed tasks are used as a baseline when the extension first connects to a server.
 - **Page media discovery** — Browse the **Sniffer** tab, sidebar, or full-page view to inspect discovered audio and video URLs, preview supported sources, and download direct files. The sniffer also identifies HLS/DASH manifests for discovery and preview.
 - **Duplicate notifications and download bar control** — The extension can notify you when it skips a duplicate request. Chromium users can optionally hide the browser's download bar.
@@ -20,6 +20,10 @@ Send browser downloads and direct media files to aria2. Aria2 Connect is a Manif
 - **Diagnostics and settings backups** — Record download outcomes in a bounded, sanitized local log with severity filters and export. Import and export extension settings.
 
 ## Installation
+
+### Install from Firefox Add-ons
+
+Open the [Aria2 Connect listing](https://addons.mozilla.org/zh-CN/firefox/addon/aria2-connect/) in Firefox, click **Add to Firefox**, and confirm the installation.
 
 ### From a build archive
 
@@ -66,6 +70,15 @@ After rebuilding, reload the extension on the same management page. Firefox remo
 2. Open the extension's **Connection** settings. Enter the default server's host, port, and RPC secret, test the connection, and save the configuration.
 3. Use **Add server** to add other endpoints. Enter an optional HTTP proxy for each endpoint. For a remote server, `http://127.0.0.1:7890` refers to that server's own loopback interface.
 4. Start a download and choose a server in the confirmation window. Select **Use HTTP proxy** if that server has a proxy and the download supports it.
+
+## Usage
+
+1. In **Connection** settings, give each host an optional alias such as “Local” or “NAS”. When submitting a download, choose its destination in the confirmation window.
+2. Click the Aria2 Connect toolbar icon to open **Downloads**. With multiple hosts configured, the selector in the upper left defaults to **All hosts**. Select a host by alias or address to see its speeds and task progress.
+3. Under **Active**, click **Pause All** to pause downloads. Under **Waiting**, click **Resume All** to resume paused tasks. Both actions apply to the current host selection.
+4. Under **Done**, click the **×** next to a completed download to remove its history entry. The downloaded file stays on disk.
+
+To keep the download list open in a separate Firefox tab, copy the extension settings page address into a new tab, replace the final `options.html` with `popup.html`, and open it.
 
 ## FAQ
 

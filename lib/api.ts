@@ -95,8 +95,6 @@ const StatResponseSchema = z.object({
   numStoppedTotal: z.string(),
 });
 
-const ActionResponseSchema = z.object({ status: z.string(), error: z.string().optional() });
-
 const DesktopTaskSchema = z.object({
   gid: z.string(),
   name: z.string(),
@@ -141,12 +139,91 @@ export type PingResponse = Omit<DesktopIdentity, 'protocol'>;
 export type StatResponse = z.output<typeof StatResponseSchema>;
 export type DesktopTask = z.output<typeof DesktopTaskSchema>;
 export type TasksResponse = { stat: StatResponse; tasks: DesktopTask[] };
-type ActionResponse = z.output<typeof ActionResponseSchema>;
+type ActionResponse = { status: 'ok' };
 
 // ─── Client ─────────────────────────────────────────────
 
 /** A connection whose host defaults to this computer. */
 export type DesktopConnection = Omit<ConnectionConfig, 'host'> & { host?: string };
+
+type SocketRequest = {
+  payload: string;
+  resolve: (value: unknown) => void;
+  reject: (reason: unknown) => void;
+};
+
+function connectRpcSocket(url: string) {
+  const socket = new WebSocket(url);
+  const requests = new Map<string, SocketRequest>();
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let open = false;
+
+  function close(reason = new ApiUnreachableError()) {
+    if (rpcSockets.get(url) === connection) rpcSockets.delete(url);
+    clearTimeout(idleTimer);
+    socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
+    for (const request of requests.values()) request.reject(reason);
+    requests.clear();
+    socket.close();
+  }
+
+  function send(request: SocketRequest) {
+    try {
+      socket.send(request.payload);
+    } catch {
+      close();
+    }
+  }
+
+  const connection = {
+    async request(id: string, payload: string): Promise<unknown> {
+      clearTimeout(idleTimer);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await new Promise<unknown>((resolve, reject) => {
+          const request = { payload, resolve, reject };
+          requests.set(id, request);
+          timer = setTimeout(() => {
+            reject(new ApiTimeoutError(API_REQUEST_TIMEOUT_MS));
+            if (!open || requests.size === 1) close();
+          }, API_REQUEST_TIMEOUT_MS);
+          if (open) send(request);
+        });
+      } finally {
+        clearTimeout(timer);
+        requests.delete(id);
+        if (!requests.size && rpcSockets.get(url) === connection)
+          idleTimer = setTimeout(() => close(), 30000);
+      }
+    },
+  };
+  socket.onopen = () => {
+    open = true;
+    for (const request of requests.values()) send(request);
+  };
+  socket.onerror = socket.onclose = () => close();
+  socket.onmessage = (event) => {
+    try {
+      const reply: unknown = JSON.parse(event.data);
+      if (reply && typeof reply === 'object' && 'id' in reply && typeof reply.id === 'string')
+        requests.get(reply.id)?.resolve(reply);
+    } catch {
+      close(new ApiCompatibilityError());
+    }
+  };
+  return connection;
+}
+
+const rpcSockets = new Map<string, ReturnType<typeof connectRpcSocket>>();
+
+function websocketRpc(url: string, id: string, payload: string): Promise<unknown> {
+  let connection = rpcSockets.get(url);
+  if (!connection) {
+    connection = connectRpcSocket(url);
+    rpcSockets.set(url, connection);
+  }
+  return connection.request(id, payload);
+}
 
 export class DesktopApiClient {
   private config: ConnectionConfig;
@@ -169,7 +246,7 @@ export class DesktopApiClient {
 
   private createHttpClient(): KyInstance {
     return ky.create({
-      prefix: `http://${this.config.host}:${this.config.port}`,
+      prefix: `${this.config.protocol ?? 'http'}://${this.config.host}:${this.config.port}`,
       credentials: 'omit',
       cache: 'no-store',
       timeout: API_REQUEST_TIMEOUT_MS,
@@ -180,26 +257,39 @@ export class DesktopApiClient {
   private async rpc<T>(method: string, schema: z.ZodType<T>, params: unknown[] = []): Promise<T> {
     const id = crypto.randomUUID();
     try {
-      const response = await this.http('jsonrpc', {
-        method: 'POST',
-        json: {
-          jsonrpc: '2.0',
+      const request = {
+        jsonrpc: '2.0',
+        id,
+        method: 'aria2.' + method,
+        params: this.config.secret ? ['token:' + this.config.secret, ...params] : params,
+      };
+      const protocol = this.config.protocol ?? 'http';
+      let raw: unknown;
+      if (protocol === 'ws' || protocol === 'wss') {
+        raw = await websocketRpc(
+          protocol + '://' + this.config.host + ':' + this.config.port + '/jsonrpc',
           id,
-          method: 'aria2.' + method,
-          params: this.config.secret ? ['token:' + this.config.secret, ...params] : params,
-        },
-        retry: 0,
-        redirect: 'error',
-        throwHttpErrors: false,
-      });
-      if (response.status === 401 || response.status === 403) throw new ApiAuthError();
-      const reply = RpcResponseSchema.parse(await response.json());
+          JSON.stringify(request),
+        );
+      } else {
+        const response = await this.http('jsonrpc', {
+          method: 'POST',
+          json: request,
+          retry: 0,
+          redirect: 'error',
+          throwHttpErrors: false,
+        });
+        if (response.status === 401 || response.status === 403) throw new ApiAuthError();
+        raw = await response.json();
+        if (!response.ok && !RpcResponseSchema.safeParse(raw).data?.error)
+          throw new ApiCompatibilityError();
+      }
+      const reply = RpcResponseSchema.parse(raw);
       if (reply.id !== id) throw new ApiCompatibilityError();
       if (reply.error) {
         if (/unauthorized/i.test(reply.error.message)) throw new ApiAuthError();
         throw new ApiError('aria2 rejected ' + method);
       }
-      if (!response.ok) throw new ApiCompatibilityError();
       return schema.parse(reply.result);
     } catch (error) {
       if (error instanceof z.ZodError || error instanceof SyntaxError)
@@ -242,12 +332,17 @@ export class DesktopApiClient {
     return 3;
   }
 
-  async addDownload(request: AddDownloadRequest, proxy?: string): Promise<AddDownloadResponse> {
+  async addDownload(
+    request: AddDownloadRequest,
+    proxy?: string,
+    directory?: string,
+  ): Promise<AddDownloadResponse> {
     const url = URL.parse(request.url);
     if (!url || !['http:', 'https:', 'ftp:', 'sftp:', 'magnet:'].includes(url.protocol))
       return { action: 'fallback', reason: 'unsupported-scheme' };
 
     const options: Record<string, string | string[]> = {};
+    if (directory) options.dir = directory;
     if (proxy !== undefined && ['http:', 'https:', 'ftp:'].includes(url.protocol)) {
       options['all-proxy'] = proxy;
       options['http-proxy'] = '';
@@ -261,7 +356,7 @@ export class DesktopApiClient {
       filename &&
       filename !== '.' &&
       filename !== '..' &&
-      !/[\x00-\x1f]/.test(filename) &&
+      Array.from(filename).every((char) => char.charCodeAt(0) >= 32) &&
       url.protocol !== 'magnet:'
     )
       options.out = filename;
@@ -275,7 +370,18 @@ export class DesktopApiClient {
         options['user-agent'] = request.userAgent;
       if (request.referer && !/[\r\n]/.test(request.referer)) options.referer = request.referer;
     }
-    const gid = await this.rpc('addUri', z.string().min(1), [[url.href], options]);
+    const uris = [url.href];
+    const finalUrl = request.finalUrl ? URL.parse(request.finalUrl) : null;
+    // Prefer the browser's observed asset URL. Keep the stable entry URL for retries.
+    if (
+      url.origin === 'https://github.com' &&
+      /^\/[^/]+\/[^/]+\/releases\/download\/[^/]+\/.+/.test(url.pathname) &&
+      finalUrl?.origin === 'https://release-assets.githubusercontent.com' &&
+      !finalUrl.username &&
+      !finalUrl.password
+    )
+      uris.unshift(finalUrl.href);
+    const gid = await this.rpc('addUri', z.string().min(1), [uris, options]);
     return { action: 'added', gid };
   }
 
@@ -298,6 +404,26 @@ export class DesktopApiClient {
   private async control(method: string, params: unknown[] = []): Promise<ActionResponse> {
     await this.rpc(method, z.string().min(1), params);
     return { status: 'ok' };
+  }
+
+  async getTask(gid: string): Promise<DesktopTask> {
+    const task = await this.rpc('tellStatus', RpcTaskSchema, [
+      gid,
+      Object.keys(RpcTaskSchema.shape),
+    ]);
+    return { ...task, name: taskName(task) };
+  }
+
+  cancelTask(gid: string): Promise<ActionResponse> {
+    return this.control('remove', [gid]);
+  }
+
+  removeResult(gid: string): Promise<ActionResponse> {
+    return this.control('removeDownloadResult', [gid]);
+  }
+
+  clearResults(): Promise<ActionResponse> {
+    return this.control('purgeDownloadResult');
   }
 
   pauseTask(gid: string): Promise<ActionResponse> {

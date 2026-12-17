@@ -14,10 +14,10 @@
  *   - draft-tracked (connection + behavior/rules details) — written on Save,
  *     compared through `draftView()` for the dirty flag
  */
-import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, shallowReactive, watch } from 'vue';
 import { browser } from 'wxt/browser';
-import { NConfigProvider, NIcon, createDiscreteApi } from 'naive-ui';
-import { GlobeOutline, OpenOutline } from '@vicons/ionicons5';
+import { NButton, NConfigProvider, NIcon, createDiscreteApi } from 'naive-ui';
+import { LogoGithub, OpenOutline } from '@vicons/ionicons5';
 import {
   loadDesktopMemory,
   loadSnapshot,
@@ -32,7 +32,9 @@ import {
 } from '@/lib/storage';
 import {
   createDefaultSnapshot,
+  DEFAULT_CONNECTION_CONFIG,
   isValidApiHost,
+  isValidDownloadProxy,
   parseConnectionConfig,
   parseDesktopMemory,
   parseDiagnosticSettings,
@@ -40,6 +42,7 @@ import {
   parseDownloadSettings,
   parseSiteRules,
   parseUiPrefs,
+  type Aria2Server,
   type DownloadSettings,
   type MediaSettings,
   type DiagnosticEvent,
@@ -63,8 +66,6 @@ import { createI18n, I18N_KEY, useNaiveLocale } from '@/shared/i18n/engine';
 
 import MediaSettingsSection from './components/MediaSettingsSection.vue';
 import OptionsNav from './components/OptionsNav.vue';
-import DownloadServers from './components/DownloadServers.vue';
-import { isValidDownloadProxy } from '@/lib/schema';
 import ConnectionSection from './components/ConnectionSection.vue';
 import BehaviorSection from './components/BehaviorSection.vue';
 import RulesSection from './components/RulesSection.vue';
@@ -408,16 +409,65 @@ const connectionError = ref<string | null>(null);
 const knownDesktop = ref<DesktopIdentity | null>(null);
 const testingConnection = ref(false);
 
-async function testConnection(): Promise<void> {
-  if (testingConnection.value) return;
-  testingConnection.value = true;
+const serverChecks = shallowReactive(
+  new WeakMap<Aria2Server, { result?: Awaited<ReturnType<typeof checkConnection>> }>(),
+);
 
-  const client = new DesktopApiClient(draft.value.connection);
+function serverCheckError(server: Aria2Server): string | null {
+  const result = serverChecks.get(server)?.result;
+  return result?.status === 'disconnected' ? result.error : null;
+}
+
+const blankServerPorts = shallowReactive(new WeakSet<Aria2Server>());
+
+function addServer(): void {
+  const server: Aria2Server = {
+    host: '',
+    port: DEFAULT_CONNECTION_CONFIG.port,
+    secret: '',
+  };
+  blankServerPorts.add(server);
+  (draft.value.connection.servers ??= []).push(server);
+}
+
+function updateServerPort(server: Aria2Server, port: number | null): void {
+  if (port === null) blankServerPorts.add(server);
+  else blankServerPorts.delete(server);
+  updateServer(server, { port: port ?? DEFAULT_CONNECTION_CONFIG.port });
+}
+
+function removeServer(index: number): void {
+  draft.value.connection.servers?.splice(index, 1);
+}
+
+function updateServer(server: Aria2Server, patch: Partial<Aria2Server>): void {
+  Object.assign(server, patch);
+  serverChecks.delete(server);
+}
+
+async function testConnection(server?: Aria2Server): Promise<void> {
+  const pendingCheck = {};
+  if (server) {
+    const check = serverChecks.get(server);
+    if (check && !check.result) return;
+    serverChecks.set(server, pendingCheck);
+  } else {
+    if (testingConnection.value) return;
+    testingConnection.value = true;
+  }
+
+  const connection = server ?? draft.value.connection;
+  const client = new DesktopApiClient(connection);
   // Minimum 600ms so the loading state doesn't flash on fast local checks.
   const [result] = await Promise.all([
     checkConnection(client),
     new Promise((r) => setTimeout(r, 600)),
   ]);
+
+  if (server) {
+    if (serverChecks.get(server) === pendingCheck) serverChecks.set(server, { result });
+    return;
+  }
 
   connectionStatus.value = result.status;
   connectionVersion.value = result.version;
@@ -568,12 +618,12 @@ onUnmounted(() => {
         </div>
         <a
           class="options-website"
-          href="https://rayburst.pages.dev/#connect"
+          href="https://github.com/HeTongRe4per/aria2-connect"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <NIcon :size="18" aria-hidden="true"><GlobeOutline /></NIcon>
-          <span>{{ i18n('options_website', 'Website') }}</span>
+          <NIcon :size="18" aria-hidden="true"><LogoGithub /></NIcon>
+          <span>GitHub</span>
           <NIcon :size="14" aria-hidden="true"><OpenOutline /></NIcon>
         </a>
       </header>
@@ -587,27 +637,59 @@ onUnmounted(() => {
             <!-- Connection -->
             <div v-if="activeSection === 'connection'" key="connection" class="section-wrapper">
               <h2 class="section-title">{{ i18n('options_section_connection', 'Connection') }}</h2>
-              <div class="card">
+              <div class="connection-cards">
                 <ConnectionSection
+                  class="card"
+                  :protocol="draft.connection.protocol"
+                  @update:protocol="draft.connection.protocol = $event"
+                  :alias="draft.connection.alias"
+                  @update:alias="draft.connection.alias = $event"
                   :host="draft.connection.host"
                   :port="draft.connection.port"
                   :secret="draft.connection.secret"
+                  :proxy="draft.connection.proxy"
                   :status="connectionStatus"
                   :version="connectionVersion"
                   :desktop="knownDesktop"
                   :error="connectionError"
                   :testing="testingConnection"
                   @update:host="draft.connection.host = $event"
-                  @update:port="draft.connection.port = $event"
+                  @update:port="draft.connection.port = $event ?? DEFAULT_CONNECTION_CONFIG.port"
                   @update:secret="draft.connection.secret = $event"
-                  @test="testConnection"
-                />
-                <DownloadServers
-                  :proxy="draft.connection.proxy"
-                  :servers="draft.connection.servers"
                   @update:proxy="draft.connection.proxy = $event"
-                  @update:servers="draft.connection.servers = $event"
+                  @test="testConnection()"
                 />
+                <ConnectionSection
+                  v-for="(server, index) in draft.connection.servers"
+                  :key="index"
+                  class="card"
+                  :server-number="index + 2"
+                  :protocol="server.protocol"
+                  @update:protocol="updateServer(server, { protocol: $event })"
+                  :alias="server.alias"
+                  @update:alias="server.alias = $event"
+                  :host="server.host"
+                  :port="blankServerPorts.has(server) ? null : server.port"
+                  :secret="server.secret"
+                  :proxy="server.proxy"
+                  :status="serverChecks.get(server)?.result?.status ?? 'disconnected'"
+                  :version="serverChecks.get(server)?.result?.version ?? null"
+                  :desktop="null"
+                  :error="serverCheckError(server)"
+                  :testing="serverChecks.has(server) && !serverChecks.get(server)?.result"
+                  @update:host="updateServer(server, { host: $event })"
+                  @update:port="updateServerPort(server, $event)"
+                  @update:secret="updateServer(server, { secret: $event })"
+                  @update:proxy="server.proxy = $event"
+                  @test="testConnection(server)"
+                >
+                  <NButton size="small" @click="removeServer(index)">{{
+                    i18n('route_remove_server')
+                  }}</NButton>
+                </ConnectionSection>
+                <NButton class="add-server" size="small" secondary @click="addServer">
+                  {{ i18n('route_add_server') }}
+                </NButton>
               </div>
             </div>
 
@@ -768,6 +850,16 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.connection-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.add-server {
+  justify-self: start;
 }
 
 .options-website {

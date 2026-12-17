@@ -1,4 +1,10 @@
 {
+  "host_alias": {
+    "message": "होस्ट का उपनाम"
+  },
+  "all_hosts": {
+    "message": "सभी होस्ट"
+  },
   "options_website": {
     "message": "वेबसाइट"
   },
@@ -233,7 +239,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -243,7 +249,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -1242,6 +1248,14 @@
   "route_proxy_hint": {
     "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
   },
+  "route_directory_hint": {
+    "message": "Aria2 होस्ट का डिफ़ॉल्ट फ़ोल्डर इस्तेमाल करने के लिए खाली छोड़ें",
+    "description": "Placeholder for the optional download directory on the Aria2 host"
+  },
+  "route_directory": {
+    "message": "डाउनलोड स्थान",
+    "description": "Download confirmation: destination directory on the aria2 server"
+  },
   "route_server": {
     "message": "Download server"
   },
@@ -1292,5 +1306,11 @@
   },
   "notification_download_complete": {
     "message": "Download complete"
+  },
+  "popup_cancel_download": {
+    "message": "डाउनलोड रद्द करें"
+  },
+  "popup_clear_history": {
+    "message": "डाउनलोड इतिहास साफ़ करें"
   }
 }

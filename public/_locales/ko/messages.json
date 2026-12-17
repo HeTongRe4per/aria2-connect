@@ -1,4 +1,10 @@
 {
+  "host_alias": {
+    "message": "호스트 별칭"
+  },
+  "all_hosts": {
+    "message": "모든 호스트"
+  },
   "options_website": {
     "message": "공식 웹사이트"
   },
@@ -233,7 +239,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -243,7 +249,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -1242,6 +1248,14 @@
   "route_proxy_hint": {
     "message": "Enter the HTTP proxy address as seen by each aria2 server. Leave blank to use direct downloads only."
   },
+  "route_directory_hint": {
+    "message": "비워 두면 Aria2 호스트의 기본 폴더 사용",
+    "description": "Placeholder for the optional download directory on the Aria2 host"
+  },
+  "route_directory": {
+    "message": "다운로드 위치",
+    "description": "Download confirmation: destination directory on the aria2 server"
+  },
   "route_server": {
     "message": "Download server"
   },
@@ -1292,5 +1306,11 @@
   },
   "notification_download_complete": {
     "message": "Download complete"
+  },
+  "popup_cancel_download": {
+    "message": "다운로드 취소"
+  },
+  "popup_clear_history": {
+    "message": "다운로드 기록 지우기"
   }
 }

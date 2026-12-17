@@ -1,6 +1,11 @@
 import { browser } from 'wxt/browser';
 import { DesktopApiClient } from '@/lib/api';
-import { aria2Servers, DownloadCompletionHistorySchema, type ConnectionConfig } from '@/lib/schema';
+import {
+  endpointKey,
+  aria2Servers,
+  DownloadCompletionHistorySchema,
+  type ConnectionConfig,
+} from '@/lib/schema';
 import { NOTIFICATION_ICON } from '@/lib/browser';
 
 const historyKey = 'downloadCompletionHistory';
@@ -34,8 +39,8 @@ export function startDownloadBadge(
       const history = DownloadCompletionHistorySchema.catch({}).parse(result[historyKey]);
       const next: typeof history = {};
       const notifications: string[] = [];
-      servers.forEach(({ host, port }, index) => {
-        const key = host.toLowerCase() + ':' + port;
+      servers.forEach((server, index) => {
+        const key = endpointKey(server);
         const previous = history[key];
         const snapshot = snapshots[index];
         if (!snapshot) {
@@ -81,7 +86,6 @@ export function startDownloadBadge(
   void Promise.resolve(browser.alarms.create(alarm, { periodInMinutes: 0.5 })).catch(
     () => undefined,
   );
-  void browser.action.setBadgeBackgroundColor({ color: '#7B3ED1' }).catch(() => undefined);
   setInterval(() => void refresh(), 5000);
   void refresh();
   return refresh;

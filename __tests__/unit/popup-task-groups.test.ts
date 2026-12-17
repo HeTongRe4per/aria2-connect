@@ -13,5 +13,5 @@ it('keeps active, waiting (including paused), and completed downloads distinct',
   const groups = groupDownloadTasks(tasks);
   expect(groups.active.map(({ status }) => status)).toEqual(['active']);
   expect(groups.waiting.map(({ status }) => status)).toEqual(['waiting', 'paused']);
-  expect(groups.complete.map(({ status }) => status)).toEqual(['complete']);
+  expect(groups.complete.map(({ status }) => status)).toEqual(['complete', 'error', 'removed']);
 });

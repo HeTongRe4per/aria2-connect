@@ -29,7 +29,7 @@ describe('download completion notifications', () => {
     const refresh = startDownloadBadge(config, title);
     await vi.waitFor(async () => {
       const history = await browser.storage.local.get('downloadCompletionHistory');
-      expect(history.downloadCompletionHistory).toEqual({ '127.0.0.1:9860': ['old-gid'] });
+      expect(history.downloadCompletionHistory).toEqual({ '127.0.0.1:6800': ['old-gid'] });
     });
     expect(notify).not.toHaveBeenCalled();
 

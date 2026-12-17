@@ -8,7 +8,7 @@ import { parseUiPrefs } from '@/lib/schema';
 import { z } from '@/lib/validation';
 
 const theme = useAppTheme();
-const id = location.hash.slice(1);
+const id = window.location.hash.slice(1);
 const { t, setLocale } = createI18n('auto');
 const detailsSchema = z.object({
   ok: z.literal(true),
@@ -19,6 +19,7 @@ const detailsSchema = z.object({
 const details = ref<z.output<typeof detailsSchema>>();
 const server = ref(0);
 const useProxy = ref(false);
+const directory = ref('');
 const proxyAvailable = computed(() =>
   Boolean(details.value?.servers[server.value]?.proxyAvailable),
 );
@@ -57,6 +58,7 @@ async function send() {
       type: 'DOWNLOAD_ROUTE_SEND',
       id,
       server: server.value,
+      directory: directory.value,
       useProxy: proxyAvailable.value && useProxy.value,
     });
     const result = z.object({ ok: z.boolean(), error: z.string().optional() }).parse(response);
@@ -81,23 +83,33 @@ async function skip() {
       <p class="filename">{{ details.name }}</p>
       <label for="server">{{ t('route_server') }}</label>
       <select id="server" v-model.number="server" :disabled="busy" @change="useProxy = false">
-        <option v-for="(target, index) in details.servers" :key="target.label" :value="index">
+        <option v-for="(target, index) in details.servers" :key="index" :value="index">
           {{ target.label }}
         </option>
       </select>
-      <label class="check">
-        <input v-model="useProxy" type="checkbox" :disabled="busy || !proxyAvailable" />
-        {{ t('route_use_proxy') }}
-      </label>
+      <label for="directory">{{ t('route_directory') }}</label>
+      <input
+        id="directory"
+        v-model.trim="directory"
+        type="text"
+        :placeholder="t('route_directory_hint')"
+        :disabled="busy"
+      />
       <p v-if="!proxyAvailable">{{ t('route_proxy_unavailable') }}</p>
       <p v-if="error" role="alert" class="error">{{ t(error) }}</p>
-      <div class="actions">
-        <button type="button" :disabled="busy" @click="skip">
-          {{ t(details.automatic ? 'route_browser' : 'route_cancel') }}
-        </button>
-        <button class="primary" type="submit" :disabled="busy || Boolean(error)">
-          {{ t(busy ? 'route_sending' : 'media_download') }}
-        </button>
+      <div class="footer">
+        <label class="check">
+          <input v-model="useProxy" type="checkbox" :disabled="busy || !proxyAvailable" />
+          {{ t('route_use_proxy') }}
+        </label>
+        <div class="actions">
+          <button type="button" :disabled="busy" @click="skip">
+            {{ t(details.automatic ? 'route_browser' : 'route_cancel') }}
+          </button>
+          <button class="primary" type="submit" :disabled="busy || Boolean(error)">
+            {{ t(busy ? 'route_sending' : 'media_download') }}
+          </button>
+        </div>
       </div>
     </form>
     <p v-else role="status">{{ t(error || 'route_loading') }}</p>
@@ -108,33 +120,42 @@ async function skip() {
 <style>
 body {
   margin: 0;
-  background: Canvas;
-  color: CanvasText;
-  font:
-    14px system-ui,
-    sans-serif;
+  background: var(--color-surface);
+  accent-color: var(--color-primary);
+  color: var(--color-on-surface);
+  font: 14px var(--font-sans);
 }
 main {
-  padding: 22px;
+  padding: 12px 16px;
 }
 h1 {
   font-size: 19px;
-  margin: 0 0 14px;
+  margin: 0 0 6px;
 }
 form {
   display: grid;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
 }
 p {
   margin: 0;
+}
+form > :is(p, .footer) {
+  grid-column: 1 / -1;
 }
 .filename {
   overflow-wrap: anywhere;
 }
 select,
+input[type='text'],
 button {
   font: inherit;
-  padding: 7px 10px;
+  padding: 5px 9px;
+  min-width: 0;
+  color: var(--color-on-surface);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   border-radius: 8px;
 }
 button {
@@ -150,16 +171,28 @@ button:disabled {
   align-items: center;
   gap: 8px;
 }
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .actions {
-  justify-content: flex-end;
-  margin-top: 12px;
+  margin-inline-start: auto;
+}
+input::placeholder {
+  color: var(--color-on-surface-variant);
+}
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 .primary {
-  background: #6732b8;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border: 1px solid transparent;
 }
 .error {
-  color: light-dark(#ad1432, #ff9bad);
+  color: var(--color-error);
 }
 </style>

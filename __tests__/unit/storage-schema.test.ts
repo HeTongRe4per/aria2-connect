@@ -4,6 +4,8 @@ import {
   DEFAULT_DIAGNOSTIC_SETTINGS,
   DEFAULT_DOWNLOAD_SETTINGS,
   DEFAULT_UI_PREFS,
+  aria2Servers,
+  endpointKey,
   parseConnectionConfig,
   parseDesktopMemory,
   parseDiagnosticSettings,
@@ -15,6 +17,17 @@ import {
 } from '@/lib/schema';
 
 describe('persisted schema repair', () => {
+  it('retains aliases independently of endpoint identity', () => {
+    const servers = aria2Servers(
+      parseConnectionConfig({
+        alias: ' Local ',
+        servers: [{ host: 'nas', port: 6800, secret: '', alias: ' NAS ' }],
+      }),
+    );
+    expect(servers.map((server) => server.alias)).toEqual(['Local', 'NAS']);
+    expect(servers.map(endpointKey)).toEqual(['127.0.0.1:6800', 'nas:6800']);
+  });
+
   it('repairs invalid connection fields independently and strips extras', () => {
     expect(parseConnectionConfig(null)).toEqual(DEFAULT_CONNECTION_CONFIG);
     expect(parseConnectionConfig({ port: 9000, secret: 42, extra: true })).toEqual({

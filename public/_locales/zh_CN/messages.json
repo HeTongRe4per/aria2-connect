@@ -1,4 +1,10 @@
 {
+  "host_alias": {
+    "message": "主机别名"
+  },
+  "all_hosts": {
+    "message": "全部主机"
+  },
   "options_website": {
     "message": "官网"
   },
@@ -19,11 +25,11 @@
     "description": "Connection status badge when API is unreachable"
   },
   "popup_action_pause_all": {
-    "message": "全部暂停",
+    "message": "全部暂停下载",
     "description": "暂停所有活跃下载的按钮"
   },
   "popup_action_resume_all": {
-    "message": "全部继续",
+    "message": "全部继续下载",
     "description": "恢复所有暂停下载的按钮"
   },
   "popup_action_settings": {
@@ -233,7 +239,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -243,7 +249,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -1242,6 +1248,14 @@
   "route_proxy_hint": {
     "message": "填写各 aria2 服务器能访问的 HTTP 代理地址。留空时只能直连。"
   },
+  "route_directory_hint": {
+    "message": "为空则为 Aria2 主机默认位置",
+    "description": "Placeholder for the optional download directory on the Aria2 host"
+  },
+  "route_directory": {
+    "message": "下载位置",
+    "description": "Download confirmation: destination directory on the aria2 server"
+  },
   "route_server": {
     "message": "下载服务器"
   },
@@ -1292,5 +1306,11 @@
   },
   "notification_download_complete": {
     "message": "下载完成"
+  },
+  "popup_cancel_download": {
+    "message": "取消下载"
+  },
+  "popup_clear_history": {
+    "message": "清除下载记录"
   }
 }

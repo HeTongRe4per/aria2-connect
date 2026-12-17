@@ -6,6 +6,6 @@ export function groupDownloadTasks(tasks: DesktopTask[]): Record<DownloadTaskGro
   return {
     active: tasks.filter(({ status }) => status === 'active'),
     waiting: tasks.filter(({ status }) => status === 'waiting' || status === 'paused'),
-    complete: tasks.filter(({ status }) => status === 'complete'),
+    complete: tasks.filter(({ status }) => ['complete', 'error', 'removed'].includes(status)),
   };
 }

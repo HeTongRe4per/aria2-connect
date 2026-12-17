@@ -74,19 +74,38 @@ export function isValidDownloadProxy(value: string): boolean {
 }
 
 const DownloadProxySchema = z.string().trim().refine(isValidDownloadProxy).optional();
+export const RPC_PROTOCOLS = ['http', 'https', 'ws', 'wss'] as const;
+const RpcProtocolSchema = z.enum(RPC_PROTOCOLS).optional();
+export type RpcProtocol = (typeof RPC_PROTOCOLS)[number];
+
+const AliasSchema = z.string().trim().optional().catch(undefined);
+
 const Aria2ServerSchema = z.object({
+  alias: AliasSchema,
+  protocol: RpcProtocolSchema,
   host: z.string().trim().refine(isValidApiHost),
   port: z.number().int().min(1).max(65535),
   secret: z.string(),
   proxy: DownloadProxySchema,
 });
+export const CancelledTaskSchema = z.object({
+  gid: z.string(),
+  name: z.string(),
+  totalLength: z.string(),
+  completedLength: z.string(),
+  status: z.literal('removed'),
+  downloadSpeed: z.literal('0'),
+});
+
 export const DownloadCompletionHistorySchema = z.record(z.string(), z.array(z.string()).max(200));
 export type Aria2Server = z.output<typeof Aria2ServerSchema>;
 
 const ConnectionConfigSchema = lenient(
   z.object({
+    alias: AliasSchema,
+    protocol: RpcProtocolSchema.catch(undefined),
     host: z.string().trim().refine(isValidApiHost).catch(DEFAULT_API_HOST),
-    port: z.number().int().min(1024).max(65535).catch(9860),
+    port: z.number().int().min(1024).max(65535).catch(6800),
     secret: z.string().catch(''),
     proxy: DownloadProxySchema.catch(undefined),
     servers: filteredArray(Aria2ServerSchema).optional(),
@@ -95,11 +114,23 @@ const ConnectionConfigSchema = lenient(
 
 export type ConnectionConfig = z.output<typeof ConnectionConfigSchema>;
 
+export function endpointKey({
+  host,
+  port,
+  protocol,
+}: Pick<Aria2Server, 'host' | 'port' | 'protocol'>): string {
+  const address = host.toLowerCase() + ':' + port;
+  return protocol && protocol !== 'http' ? protocol + '://' + address : address;
+}
+
 export function aria2Servers(config: ConnectionConfig): Aria2Server[] {
   const endpoints = new Map<string, Aria2Server>();
-  for (const { host, port, secret, proxy } of [config, ...(config.servers ?? [])]) {
-    const key = host.toLowerCase() + ':' + port;
-    if (!endpoints.has(key)) endpoints.set(key, { host, port, secret, proxy });
+  for (const { host, port, secret, proxy, protocol, alias } of [
+    config,
+    ...(config.servers ?? []),
+  ]) {
+    const key = endpointKey({ host, port, protocol });
+    if (!endpoints.has(key)) endpoints.set(key, { host, port, secret, proxy, protocol, alias });
   }
   return [...endpoints.values()];
 }

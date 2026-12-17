@@ -1,44 +1,38 @@
-# Privacy Policy — Rayburst Connect
+# Privacy Policy for Aria2 Connect
 
-Last updated: September 18, 2026
+Last updated December 11, 2026.
 
-Rayburst Connect is the browser companion to the Rayburst desktop download manager. It processes browser downloads and media on your device. The developer does not receive this data or operate an analytics, advertising or remote processing service.
+Aria2 Connect is a browser extension that discovers downloadable resources and sends selected downloads to an aria2 server you configure.
 
 ## Data the extension handles
 
-The extension reads download URLs, filenames, page and tab information, and selected request and response metadata to identify resources and route downloads. Sniffer keeps resource information in browser session storage. Optional deep search inspects page responses and media-related data; capture modes can record media buffers or playback. These capture modes must be enabled by the user.
+The extension reads download URLs, filenames, page and tab information, and selected request and response metadata to apply download rules and discover media. The Sniffer can show discovered URLs and preview compatible sources. Website access supports these features, and site rules let you control which sites the extension handles.
 
-When cookie forwarding is enabled, the extension reads cookies for the selected download URL and passes them to the local Rayburst app. Selected request headers may also be forwarded. These features let Rayburst request resources that require authentication. You can disable cookie and request-header forwarding in settings. Cookies and request context are not sent to the developer.
+The extension also reads task names, progress, transfer speeds, and status from your configured aria2 servers. It uses that information to display the download list and toolbar badge and to show completion notifications. A completion notification can include the task name.
 
 ## Where data goes
 
-Download tasks, request context and captured media go to the Rayburst HTTP API on your computer, normally at `http://127.0.0.1:29110`. The port is configurable. Media operations require the local API secret. Native Messaging only asks the installed desktop app to start; it does not carry URLs, cookies or media.
-
-User-requested previews contact the selected media source directly. Rayburst contacts the relevant source to download or inspect the requested resource and may use the forwarded authentication context for that request. Those source sites receive normal network information, such as your IP address, and have their own privacy practices.
-
-Clipboard, QR-code and export actions share the selected content only when you request them. Source URLs may contain private access parameters; anyone receiving such a URL may be able to use it.
+- **Your aria2 server.** When you confirm a download, the extension sends the full download URL, including any query parameters, and a filename when available. For HTTP and HTTPS downloads it may send the referrer, user agent, and the `Accept` and `Accept-Language` headers. If you choose a proxy for the task, it sends the proxy setting to that server as well. It does not forward browser cookies or website `Authorization` headers to aria2.
+- **RPC authentication.** The extension sends the configured RPC secret, if present, to the corresponding server when submitting or controlling downloads, testing the connection, or checking transfer status. The current version uses HTTP for JSON-RPC, including when you configure a remote server. The download proxy option applies to the transfer performed by aria2 and does not encrypt the RPC connection.
+- **Download and preview sources.** aria2 contacts the download source directly or through the proxy selected for that task. When you preview media, the browser contacts the media source. Those sites and any proxy you configure handle requests under their own policies.
 
 ## Storage and retention
 
-- Connection settings, including the local API secret, download preferences, site rules, appearance and diagnostic settings are stored in the browser's local extension storage.
-- Discovered resources and request context are temporary browser session data. Inactive resource metadata expires after 30 minutes; browser restart or extension reload clears discovery state.
-- Pending download requests can remain in browser session storage until the desktop acknowledges them or the session ends. Tasks and confirmations accepted by Rayburst follow the desktop app's storage policy.
-- User-initiated captures are stored by Rayburst on your computer. Unclaimed captures expire after 24 hours; inputs needed by pending tasks are retained.
-- Diagnostic logs are stored locally with a configurable limit. Logged URLs exclude credentials, query parameters and fragments.
-- Settings backups are local JSON files and include the API secret. They exclude captured media data. The extension does not upload these files.
+- The browser's local extension storage keeps your connection settings, including RPC secrets and proxy addresses, along with your download preferences, site rules, appearance, and diagnostic settings. The extension also keeps a bounded list of completed task IDs per server to avoid repeating completion notifications.
+- Discovered resources and selected request metadata are kept temporarily in browser session storage. Inactive media entries expire after 30 minutes. Restarting the browser or reloading the extension clears session storage.
+- Diagnostic logs are stored locally with a configurable limit. The extension strips credentials, query strings, and fragments from logged HTTP and HTTPS URLs. Logs can still contain filenames, hostnames, and URL paths.
+- Exported settings backups include configured server details, RPC secrets, and proxy settings. The extension saves backups and diagnostic exports as local files when you request them.
 
-You can change forwarding and capture settings, clear diagnostic logs, reset preferences or uninstall the extension. Uninstalling removes its browser storage; files and tasks already saved by Rayburst remain under the desktop app's control. Manually exported backups remain wherever you saved them.
+You can change site rules and server settings, clear the diagnostic log, reset preferences, or uninstall the extension. Uninstalling removes the extension's browser storage. It does not delete files or tasks held by aria2 or files you previously exported.
 
 ## Permissions
 
-Download and context-menu permissions support task handoff. Site, request and cookie permissions provide resource discovery and authentication context. Navigation, tab and alarm permissions maintain resource state; scripting and response filtering support explicitly enabled capture tools. The sidebar displays the workspace, and declarative request rules support the selected mobile User-Agent mode. Native Messaging starts Rayburst. The optional Chromium download-bar permission is requested only when that feature is enabled.
+Download and context-menu permissions let the extension detect and offer to send downloads. Website and request permissions let it apply site rules and identify downloadable resources. Tab, navigation, and background scheduling permissions help keep the media list and task status current. Storage keeps your settings, and notification access lets the extension show download-related messages.
 
 ## Data use
 
-Data is used for the download, media and capture features described above. It is not sold, used for advertising, used to assess creditworthiness, or transferred to developer-operated servers. The use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including its Limited Use requirements.
+The extension uses this data to provide download and media features. It does not send analytics or advertising data to the maintainer or operate a developer-hosted download service. If you choose to share a diagnostic export or a settings backup, the recipient can read the information in that file.
 
 ## Contact and changes
 
-Source code and support: https://github.com/AnInsomniacy/rayburst-connect
-
-For privacy questions, contact qq1326555262@gmail.com. Updates to this policy are published here with a revised date.
+For privacy questions, contact the maintainer through the [Aria2 Connect repository](https://github.com/HeTongRe4per/aria2-connect). Updates to this policy are published in that repository with a revised date.

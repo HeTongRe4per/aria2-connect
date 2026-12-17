@@ -8,7 +8,7 @@
  */
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { browser } from 'wxt/browser';
-import { NButton, NConfigProvider, NIcon, NSkeleton, NSpin, NTab, NTabs } from 'naive-ui';
+import { NButton, NConfigProvider, NIcon, NSelect, NSkeleton, NSpin, NTab, NTabs } from 'naive-ui';
 import { AlertCircleOutline, PauseOutline, PlayOutline } from '@vicons/ionicons5';
 import {
   DesktopApiClient,
@@ -17,6 +17,7 @@ import {
   type DesktopTask,
   type StatResponse,
 } from '@/lib/api';
+import { changeTaskHistory, historyKey, readCancelledTasks } from '@/lib/download/task-history';
 import { legacyDesktopName } from '@/lib/legacy';
 import AutoHeight from '@/shared/components/AutoHeight.vue';
 import LegacyDesktopNotice from '@/shared/components/LegacyDesktopNotice.vue';
@@ -29,6 +30,9 @@ import {
   updateSettings,
 } from '@/lib/storage';
 import {
+  aria2Servers,
+  endpointKey,
+  type ConnectionConfig,
   DEFAULT_CONNECTION_CONFIG,
   isLocalApiHost,
   parseConnectionConfig,
@@ -72,10 +76,15 @@ const activationFailed = ref(false);
 const connectionPort = ref(DEFAULT_CONNECTION_CONFIG.port);
 const remoteDesktop = ref(false);
 const globalStat = ref<StatResponse | null>(null);
+let taskHistoryKey = historyKey(DEFAULT_CONNECTION_CONFIG);
+const changingHistory = ref(false);
+const historyError = ref(false);
+let refreshId = 0;
 const tasks = ref<DesktopTask[]>([]);
 const enabled = ref(true);
 const checking = ref(false);
 const view = ref<'downloads' | 'media'>('downloads');
+let initialTaskGroupSelected = false;
 const taskGroup = ref<DownloadTaskGroup | null>(null);
 const groupedTasks = computed(() => groupDownloadTasks(tasks.value));
 const visibleTasks = computed(() =>
@@ -101,19 +110,115 @@ const canPauseAll = computed(() =>
 );
 const canResumeAll = computed(() =>
   legacyDesktop.value
-    ? !canPauseAll.value && Number(globalStat.value?.numWaiting) > 0
+    ? Number(globalStat.value?.numWaiting) > 0
     : tasks.value.some((task) => task.status === 'paused'),
 );
 const tabTransition = computed(() => (view.value === 'media' ? 'tab-forward' : 'tab-back'));
-const apiClient = new DesktopApiClient({ ...DEFAULT_CONNECTION_CONFIG });
+let apiClient = new DesktopApiClient({ ...DEFAULT_CONNECTION_CONFIG });
+const connectionConfig = ref<ConnectionConfig>(DEFAULT_CONNECTION_CONFIG);
+const servers = computed(() => aria2Servers(connectionConfig.value));
+const selected = ref('');
+const hostOptions = computed(() => [
+  { value: '', label: i18n('all_hosts') + ' (' + online.value + '/' + servers.value.length + ')' },
+  ...servers.value.map((server) => ({
+    value: endpointKey(server),
+    label: server.alias || endpointKey(server),
+  })),
+]);
+function selectHost(value: string) {
+  selected.value = value;
+  configure(connectionConfig.value);
+  void fetchData();
+}
+const aggregate = computed(() => servers.value.length > 1 && !selected.value);
+const online = ref(0);
+const owners = new Map<string, { server: ConnectionConfig; gid: string }>();
+let generation = 0;
+function configure(config: ConnectionConfig) {
+  generation++;
+  refreshId++;
+  connectionConfig.value = config;
+  const server = servers.value.find((s) => endpointKey(s) === selected.value);
+  if (!server) selected.value = '';
+  const target = server ?? config;
+  apiClient = new DesktopApiClient(target);
+  taskHistoryKey = historyKey(target);
+  connectionPort.value = target.port;
+  remoteDesktop.value = aggregate.value || !isLocalApiHost(target.host);
+  initialTaskGroupSelected = false;
+  phase.value = 'initializing';
+  desktop.value = null;
+  version.value = null;
+  tasks.value = [];
+  globalStat.value = null;
+  errorType.value = null;
+  historyError.value = false;
+  pendingStatus.clear();
+  owners.clear();
+}
+async function fetchAll() {
+  const id = ++refreshId;
+  const snapshots = await Promise.all(
+    servers.value.map(async (server) => {
+      try {
+        const [snapshot, cancelled] = await Promise.all([
+          new DesktopApiClient(server).getTasks(),
+          readCancelledTasks(historyKey(server)),
+        ]);
+        const live = new Set(snapshot.tasks.map((t) => t.gid));
+        return {
+          server,
+          stat: snapshot.stat,
+          rows: [...snapshot.tasks, ...cancelled.filter((t) => !live.has(t.gid))],
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  if (id !== refreshId) return true;
+  const available = snapshots.filter((s) => s !== null);
+  online.value = available.length;
+  phase.value = available.length ? 'connected' : 'disconnected';
+  owners.clear();
+  const total = available[0] ? { ...available[0].stat } : null;
+  if (total)
+    for (const field of Object.keys(total) as (keyof StatResponse)[]) {
+      total[field] = String(available.reduce((n, s) => n + Number(s.stat[field]), 0));
+    }
+  globalStat.value = total;
+  tasks.value = applyPending(
+    available.flatMap(({ server, rows }) =>
+      rows.map((task) => {
+        const key = JSON.stringify([endpointKey(server), task.gid]);
+        owners.set(key, { server, gid: task.gid });
+        return {
+          ...task,
+          gid: key,
+          name: (server.alias || endpointKey(server)) + ' · ' + task.name,
+        };
+      }),
+    ),
+  );
+  if (available.length) selectInitialGroup();
+  return available.length > 0;
+}
 let stopPolling: (() => void) | null = null;
 let stopStorageListener: (() => void) | null = null;
+
+function selectTaskGroup(group: DownloadTaskGroup): void {
+  initialTaskGroupSelected = true;
+  taskGroup.value = taskGroup.value === group ? null : group;
+}
 
 // ─── Data Fetching ──────────────────────────────────────
 
 async function fetchData(): Promise<boolean> {
   try {
+    if (aggregate.value) return await fetchAll();
+    const current = generation;
     const result = await checkConnection(apiClient);
+    if (current !== generation) return true;
     version.value = result.version;
     errorType.value = result.status === 'disconnected' ? result.error : null;
     if (result.status === 'connected') {
@@ -159,13 +264,35 @@ function applyPending(list: DesktopTask[]): DesktopTask[] {
 }
 
 /** Keeps the last list when the desktop is briefly busy. */
+function selectInitialGroup() {
+  if (!initialTaskGroupSelected) {
+    initialTaskGroupSelected = true;
+    const { active, waiting } = groupedTasks.value;
+    taskGroup.value = active.length ? 'active' : waiting.length ? 'waiting' : 'complete';
+  }
+}
+
 async function refreshTasks(): Promise<void> {
+  if (aggregate.value) {
+    await fetchAll();
+    return;
+  }
   if (legacyDesktop.value) {
     tasks.value = [];
     return;
   }
+  const id = ++refreshId;
+  const key = taskHistoryKey;
   try {
-    tasks.value = applyPending((await apiClient.getTasks()).tasks);
+    const [{ tasks: fetchedTasks, stat }, cancelled] = await Promise.all([
+      apiClient.getTasks(),
+      readCancelledTasks(key),
+    ]);
+    if (id !== refreshId || key !== taskHistoryKey) return;
+    const gids = new Set(fetchedTasks.map((task) => task.gid));
+    globalStat.value = stat;
+    tasks.value = applyPending([...fetchedTasks, ...cancelled.filter((row) => !gids.has(row.gid))]);
+    selectInitialGroup();
   } catch {
     // The next poll retries.
   }
@@ -184,8 +311,10 @@ async function controlTask(gid: string, action: 'pause' | 'resume'): Promise<voi
     tasks.value = applyPending(tasks.value);
   }
   try {
-    if (action === 'pause') await apiClient.pauseTask(gid);
-    else await apiClient.resumeTask(gid);
+    const owner = owners.get(gid);
+    const client = owner ? new DesktopApiClient(owner.server) : apiClient;
+    if (action === 'pause') await client.pauseTask(owner?.gid ?? gid);
+    else await client.resumeTask(owner?.gid ?? gid);
   } catch {
     // The list shows the state the desktop reports next.
     pendingStatus.delete(gid);
@@ -195,14 +324,57 @@ async function controlTask(gid: string, action: 'pause' | 'resume'): Promise<voi
   await refreshTasks();
 }
 
-async function pauseAll(): Promise<void> {
-  await sendBackgroundCommand('PAUSE_ALL');
-  await fetchData();
+async function changeHistory(gid?: string, removeResult = false): Promise<void> {
+  if (changingHistory.value || (gid && controlling.has(gid))) return;
+  changingHistory.value = true;
+  historyError.value = false;
+  try {
+    const owner = gid ? owners.get(gid) : undefined;
+    if (aggregate.value && !owner) return;
+    const target = owner?.server ?? servers.value.find((s) => historyKey(s) === taskHistoryKey);
+    if (!target) return;
+    if (removeResult && gid) {
+      await new DesktopApiClient(target).removeResult(owner?.gid ?? gid);
+    } else {
+      const response = await changeTaskHistory(target, owner?.gid ?? gid);
+      historyError.value = response?.ok !== true;
+    }
+  } catch {
+    historyError.value = true;
+  } finally {
+    await refreshTasks();
+    changingHistory.value = false;
+  }
 }
 
-async function resumeAll(): Promise<void> {
-  await sendBackgroundCommand('RESUME_ALL');
-  await fetchData();
+const bulkBusy = ref(false);
+async function controlAll(action: 'pause' | 'resume') {
+  if (bulkBusy.value) return;
+  bulkBusy.value = true;
+  historyError.value = false;
+  try {
+    const targets = new Set<ConnectionConfig>();
+    if (aggregate.value) {
+      for (const task of tasks.value) {
+        const eligible =
+          action === 'pause'
+            ? ['active', 'waiting'].includes(task.status)
+            : task.status === 'paused';
+        const owner = owners.get(task.gid);
+        if (eligible && owner) targets.add(owner.server);
+      }
+    }
+    const clients = aggregate.value
+      ? [...targets].map((server) => new DesktopApiClient(server))
+      : [apiClient];
+    const results = await Promise.allSettled(
+      clients.map((client) => (action === 'pause' ? client.pauseAll() : client.resumeAll())),
+    );
+    historyError.value = results.some((result) => result.status === 'rejected');
+    await fetchData();
+  } finally {
+    bulkBusy.value = false;
+  }
 }
 
 function openSettings(): void {
@@ -222,13 +394,6 @@ async function checkAgain(): Promise<void> {
   } finally {
     checking.value = false;
   }
-}
-
-async function sendBackgroundCommand(type: 'PAUSE_ALL' | 'RESUME_ALL'): Promise<boolean> {
-  const response: unknown = await browser.runtime.sendMessage({ type });
-  return (
-    response !== null && typeof response === 'object' && 'ok' in response && response.ok === true
-  );
 }
 
 /** Toggle interception; the background worker reacts via storage.onChanged. */
@@ -252,9 +417,7 @@ function bindStorageChanges(): void {
     }
     if (changes.connection?.newValue) {
       const connection = parseConnectionConfig(changes.connection.newValue);
-      connectionPort.value = connection.port;
-      remoteDesktop.value = !isLocalApiHost(connection.host);
-      apiClient.updateConfig(connection);
+      configure(connection);
       void fetchData();
     }
     if (changes.desktop?.newValue) {
@@ -282,9 +445,7 @@ onMounted(async () => {
   theme.setMode(data.uiPrefs.theme);
   theme.setColorScheme(data.uiPrefs.colorScheme);
   i18nCtx.setLocale(data.uiPrefs.locale);
-  connectionPort.value = data.connection.port;
-  remoteDesktop.value = !isLocalApiHost(data.connection.host);
-  apiClient.updateConfig(data.connection);
+  configure(data.connection);
   bindStorageChanges();
   settingsReady.value = true;
 
@@ -348,7 +509,18 @@ onUnmounted(() => {
             :enabled="enabled"
             @settings="openSettings"
             @toggle-enabled="toggleEnabled"
-          />
+          >
+            <NSelect
+              v-if="servers.length > 1"
+              class="host-select"
+              size="small"
+              :value="selected"
+              :options="hostOptions"
+              :aria-label="i18n('route_server')"
+              :consistent-menu-width="false"
+              @update:value="selectHost"
+            />
+          </PopupHeader>
 
           <NTabs v-model:value="view" type="segment" size="small" class="popup-tabs">
             <NTab name="downloads" :tab="i18n('media_downloads')" />
@@ -417,7 +589,7 @@ onUnmounted(() => {
                       :disabled="!enabled"
                       :selected-group="taskGroup"
                       :completed-count="groupedTasks.complete.length"
-                      @select-group="taskGroup = taskGroup === $event ? null : $event"
+                      @select-group="selectTaskGroup"
                     />
                     <Transition name="pop">
                       <LegacyDesktopNotice
@@ -432,26 +604,46 @@ onUnmounted(() => {
                       v-if="!legacyDesktop"
                       :tasks="visibleTasks"
                       :remote="remoteDesktop"
+                      :changing-history="changingHistory"
+                      @cancel="changeHistory"
+                      @remove-result="(gid) => changeHistory(gid, true)"
                       @pause="(gid) => controlTask(gid, 'pause')"
                       @resume="(gid) => controlTask(gid, 'resume')"
                     />
+                    <p v-if="historyError" role="alert" class="popup-banner__hint">
+                      {{ i18n('media_failed') }}
+                    </p>
                     <!-- The bulk action that applies shares the footer with opening the app. -->
                     <TransitionGroup tag="div" name="pop" class="popup-actions popup-actions--open">
                       <NButton
-                        v-if="canPauseAll || canResumeAll"
-                        :key="canPauseAll ? 'pause' : 'resume'"
+                        v-if="
+                          !aggregate && taskGroup === 'complete' && groupedTasks.complete.length
+                        "
+                        key="clear"
                         size="small"
                         secondary
-                        :disabled="!enabled"
-                        @click="canPauseAll ? pauseAll() : resumeAll()"
+                        :loading="changingHistory"
+                        @click="changeHistory()"
+                        >{{ i18n('popup_clear_history') }}</NButton
                       >
-                        <template #icon>
-                          <NIcon><PauseOutline v-if="canPauseAll" /><PlayOutline v-else /></NIcon>
-                        </template>
+                      <NButton
+                        v-if="taskGroup === 'active' || taskGroup === 'waiting'"
+                        :key="taskGroup"
+                        size="small"
+                        secondary
+                        :loading="bulkBusy"
+                        :disabled="taskGroup === 'active' ? !canPauseAll : !canResumeAll"
+                        @click="controlAll(taskGroup === 'active' ? 'pause' : 'resume')"
+                      >
+                        <template #icon
+                          ><NIcon
+                            ><PauseOutline v-if="taskGroup === 'active'" /><PlayOutline
+                              v-else /></NIcon
+                        ></template>
                         {{
-                          canPauseAll
-                            ? i18n('popup_action_pause_all', 'Pause All')
-                            : i18n('popup_action_resume_all', 'Resume All')
+                          taskGroup === 'active'
+                            ? i18n('popup_action_pause_all')
+                            : i18n('popup_action_resume_all')
                         }}
                       </NButton>
                     </TransitionGroup>
@@ -566,6 +758,10 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.host-select {
+  width: 135px;
+  min-width: 0;
+}
 .popup-unsupported {
   display: flex;
 }

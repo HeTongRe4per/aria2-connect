@@ -7,7 +7,7 @@ import { createDownloadRouter } from '@/lib/download/routing';
 afterEach(() => vi.restoreAllMocks());
 
 describe('download confirmation', () => {
-  it('submits once to the chosen server with its configured proxy', async () => {
+  it('submits once to the chosen server with its configured proxy and the selected directory', async () => {
     const windows = vi.spyOn(browser.windows, 'create').mockResolvedValue(undefined);
     const submit = vi
       .spyOn(DesktopApiClient.prototype, 'addDownload')
@@ -30,13 +30,19 @@ describe('download confirmation', () => {
       servers: [{ proxyAvailable: false }, { label: 'nas:6800', proxyAvailable: true }],
     });
     expect(JSON.stringify(details)).not.toContain('secret');
-    const choice = { type: 'DOWNLOAD_ROUTE_SEND', id, server: 1, useProxy: true };
+    const choice = {
+      type: 'DOWNLOAD_ROUTE_SEND',
+      id,
+      server: 1,
+      useProxy: true,
+      directory: '/downloads',
+    };
     expect(router.handleMessage(choice, 'https://example.com')).toBeUndefined();
     expect(submit).not.toHaveBeenCalled();
     await expect(router.handleMessage(choice, dialog)).resolves.toEqual({ ok: true });
     await expect(result).resolves.toEqual({ action: 'added', gid: 'queued' });
     await expect(router.handleMessage(choice, dialog)).resolves.toMatchObject({ ok: false });
-    expect(submit).toHaveBeenCalledExactlyOnceWith(request, 'http://nas:7890');
+    expect(submit).toHaveBeenCalledExactlyOnceWith(request, 'http://nas:7890', '/downloads');
   });
 
   it('returns an intercepted download to the browser without contacting aria2', async () => {

@@ -9,6 +9,7 @@ import { holdChromiumDownload } from '@/lib/download/chromium-takeover';
 import { DuplicateDownloadGuard } from '@/lib/download/duplicate-guard';
 import { RequestHeaderContextStore } from '@/lib/download/request-context';
 import { parseFirefoxDownloadResponse } from '@/lib/download/firefox-response';
+import { historyKey, changeTaskHistory } from '@/lib/download/task-history';
 import { ApiAuthError, ApiEngineError, DesktopApiClient } from '@/lib/api';
 import { startMediaBackground } from '@/lib/media/background';
 import { fileRequestContext } from '@/lib/media/request-context';
@@ -50,6 +51,7 @@ import { BrowserBypass, parseBypassMessage } from '@/lib/download/bypass';
 import { I18nEngine } from '@/shared/i18n/engine';
 import { resolveLocaleId } from '@/shared/i18n/dictionaries';
 import { FALLBACK_LOCALE } from '@/shared/i18n/locales';
+import { resolveScheme } from '@/shared/theme-colors';
 
 export default defineBackground(() => {
   function aria2Settings(value: typeof DEFAULT_DOWNLOAD_SETTINGS) {
@@ -109,6 +111,11 @@ export default defineBackground(() => {
 
   let configLoadPromise: Promise<void> | null = null;
 
+  function applyBadgeColor(colorScheme?: string): void {
+    const color = resolveScheme(colorScheme).seed;
+    void browser.action.setBadgeBackgroundColor({ color }).catch(() => undefined);
+  }
+
   function ensureConfigLoaded(): Promise<void> {
     configLoadPromise ??= (async () => {
       try {
@@ -119,7 +126,9 @@ export default defineBackground(() => {
         connectionConfig = data.connection;
         desktopClient.updateConfig(connectionConfig);
         bgI18n.setLocale(effectiveLocale(data.uiPrefs.locale));
+        applyBadgeColor(data.uiPrefs.colorScheme);
       } catch (e) {
+        applyBadgeColor();
         logError('config_load_failed', 'Configuration could not be loaded; defaults are active', {
           error: errorMessage(e),
         });
@@ -644,6 +653,17 @@ export default defineBackground(() => {
             events: diagnosticLog.getAll(),
           }));
       }
+      if ('type' in msg && (msg.type === 'CLEAR_TASK_HISTORY' || msg.type === 'CANCEL_TASK')) {
+        if (sender.url !== browser.runtime.getURL('/popup.html')) return undefined;
+        const gid = 'gid' in msg ? msg.gid : undefined;
+        if (msg.type === 'CANCEL_TASK' && typeof gid !== 'string') return undefined;
+        const cancelGid = msg.type === 'CANCEL_TASK' && typeof gid === 'string' ? gid : undefined;
+        return ensureConfigLoaded().then(() =>
+          'key' in msg && msg.key === historyKey(connectionConfig)
+            ? changeTaskHistory(connectionConfig, cancelGid)
+            : { ok: false },
+        );
+      }
       if ('type' in msg && msg.type === 'PAUSE_ALL') return handleDesktopCommand('pause-all');
       if ('type' in msg && msg.type === 'RESUME_ALL') return handleDesktopCommand('resume-all');
       const bypassUrl = parseBypassMessage(msg);
@@ -673,8 +693,10 @@ export default defineBackground(() => {
     if (changes.siteRules?.newValue) {
       siteRules = parseSiteRules(changes.siteRules.newValue);
     }
-    if (changes.uiPrefs?.newValue) {
-      bgI18n.setLocale(effectiveLocale(parseUiPrefs(changes.uiPrefs.newValue).locale));
+    if (changes.uiPrefs) {
+      const prefs = parseUiPrefs(changes.uiPrefs.newValue);
+      bgI18n.setLocale(effectiveLocale(prefs.locale));
+      applyBadgeColor(prefs.colorScheme);
       void browser.contextMenus
         .update(CONTEXT_MENU_ID, { title: contextMenuTitle() })
         .catch((error) => {

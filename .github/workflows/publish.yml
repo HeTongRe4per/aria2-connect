@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.resolve-version.outputs.tag }}
           VERSION: ${{ needs.resolve-version.outputs.version }}
-        run: gh release download "$RELEASE_TAG" --pattern "rayburst-connect-${VERSION}-chromium-mv3.zip" --dir .output
+        run: gh release download "$RELEASE_TAG" --pattern "aria2-connect-${VERSION}-chromium-mv3.zip" --dir .output
 
       - name: Upload and publish to Chrome Web Store
         id: publish
@@ -86,8 +86,8 @@ jobs:
           RELEASE_TAG: ${{ needs.resolve-version.outputs.tag }}
           VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
-          gh release download "$RELEASE_TAG" --pattern "rayburst-connect-${VERSION}-firefox-mv3.zip" --dir .output
-          unzip -q ".output/rayburst-connect-${VERSION}-firefox-mv3.zip" -d .output/firefox-mv3
+          gh release download "$RELEASE_TAG" --pattern "aria2-connect-${VERSION}-firefox-mv3.zip" --dir .output
+          unzip -q ".output/aria2-connect-${VERSION}-firefox-mv3.zip" -d .output/firefox-mv3
           git fetch --depth=1 origin "$RELEASE_SHA"
           git archive --format=zip "$RELEASE_SHA" > source-code.zip
 
@@ -117,7 +117,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.resolve-version.outputs.tag }}
           VERSION: ${{ needs.resolve-version.outputs.version }}
-        run: gh release download "$RELEASE_TAG" --pattern "rayburst-connect-${VERSION}-chromium-mv3.zip" --dir .output
+        run: gh release download "$RELEASE_TAG" --pattern "aria2-connect-${VERSION}-chromium-mv3.zip" --dir .output
 
       - name: Upload and publish to Edge Add-ons
         id: publish

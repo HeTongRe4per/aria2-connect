@@ -63,6 +63,8 @@ export function buildExtensionManifest(browser: string, _mode = 'production') {
       : { side_panel: { default_path: 'media.html' } }),
     ...(browser === 'firefox'
       ? {
+          // Preserve the RPC scheme selected by the user, including plain ws://.
+          content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
           browser_specific_settings: {
             gecko: {
               id: 'aria2-connect@local.invalid',

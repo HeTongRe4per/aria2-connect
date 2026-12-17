@@ -298,6 +298,11 @@ const counts = computed<{ key: DownloadTaskGroup; label: string; value: number }
   line-height: 1;
 }
 
+.band__count[aria-pressed='true'] span {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 .band__count strong {
   margin: 0;
   color: color-mix(in srgb, var(--color-on-surface) 30%, transparent);

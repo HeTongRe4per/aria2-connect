@@ -1,4 +1,10 @@
 {
+  "host_alias": {
+    "message": "主機別名"
+  },
+  "all_hosts": {
+    "message": "全部主機"
+  },
   "options_website": {
     "message": "官方網站"
   },
@@ -233,7 +239,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -243,7 +249,7 @@
     "placeholders": {
       "1": {
         "content": "$1",
-        "example": "9860"
+        "example": "6800"
       }
     }
   },
@@ -1242,6 +1248,14 @@
   "route_proxy_hint": {
     "message": "填寫各 aria2 伺服器能存取的 HTTP 代理位址。留空時只能直連。"
   },
+  "route_directory_hint": {
+    "message": "留空則使用 Aria2 主機的預設位置",
+    "description": "Placeholder for the optional download directory on the Aria2 host"
+  },
+  "route_directory": {
+    "message": "下載位置",
+    "description": "Download confirmation: destination directory on the aria2 server"
+  },
   "route_server": {
     "message": "下載伺服器"
   },
@@ -1292,5 +1306,11 @@
   },
   "notification_download_complete": {
     "message": "下載完成"
+  },
+  "popup_cancel_download": {
+    "message": "取消下載"
+  },
+  "popup_clear_history": {
+    "message": "清除下載紀錄"
   }
 }

@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { ApiAuthError, DesktopApiClient } from '@/lib/api';
-import { aria2Servers, type ConnectionConfig } from '@/lib/schema';
+import { endpointKey, aria2Servers, type ConnectionConfig } from '@/lib/schema';
 import type { AddDownloadRequest, AddDownloadResponse } from '@/lib/download/contracts';
 import { z } from '@/lib/validation';
 
@@ -12,6 +12,11 @@ const messageSchema = z.discriminatedUnion('type', [
     id: z.uuid(),
     server: z.number().int().nonnegative(),
     useProxy: z.boolean(),
+    directory: z
+      .string()
+      .trim()
+      .regex(/^\P{Cc}*$/u)
+      .optional(),
   }),
 ]);
 const confirmationMs = 25_000;
@@ -54,7 +59,7 @@ export function createDownloadRouter(config: () => ConnectionConfig, onQueued: (
       } satisfies Pending;
       pending.set(id, entry);
       void browser.windows
-        .create({ url: dialogUrl() + '#' + id, type: 'popup', width: 460, height: 420 })
+        .create({ url: dialogUrl() + '#' + id, type: 'popup', width: 460, height: 256 })
         .then(
           (window) => {
             const active = pending.get(id);
@@ -67,8 +72,7 @@ export function createDownloadRouter(config: () => ConnectionConfig, onQueued: (
 
   browser.windows.onRemoved.addListener((windowId) => {
     for (const entry of pending.values()) {
-      if (entry.windowId === windowId)
-        entry.finish({ action: 'fallback', reason: 'confirmation-dismissed' });
+      if (entry.windowId === windowId) entry.finish({ action: 'cancelled' });
     }
   });
 
@@ -87,9 +91,9 @@ export function createDownloadRouter(config: () => ConnectionConfig, onQueued: (
         ok: true,
         automatic: entry.automatic,
         name: entry.request.filename || url?.hostname || url?.protocol || '',
-        servers: entry.servers.map(({ host, port, proxy }) => ({
-          label: host + ':' + port,
-          proxyAvailable: entry.proxySupported && Boolean(proxy),
+        servers: entry.servers.map((server) => ({
+          label: server.alias || endpointKey(server),
+          proxyAvailable: entry.proxySupported && Boolean(server.proxy),
         })),
       };
     }
@@ -106,6 +110,7 @@ export function createDownloadRouter(config: () => ConnectionConfig, onQueued: (
       const result = await new DesktopApiClient(server).addDownload(
         entry.request,
         message.useProxy ? server.proxy : '',
+        message.directory,
       );
       entry.finish(result);
       if (result.action !== 'added') return { ok: false, error: 'route_failed' };

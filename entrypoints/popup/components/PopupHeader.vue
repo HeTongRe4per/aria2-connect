@@ -24,7 +24,7 @@ const { t: i18n } = useI18n();
 <template>
   <header class="popup-header">
     <div class="popup-header__brand">
-      <BrandLogo class="popup-header__logo" />
+      <BrandLogo class="popup-header__logo" /><slot />
       <span
         class="popup-header__badge"
         :class="{
